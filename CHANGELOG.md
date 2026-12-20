@@ -1,5 +1,32 @@
 # Journal des changements
 
+## 2.4.0 : 2026-12-20
+
+### Corrigé
+- Pre-commit : une erreur d'ESLint ou de Prettier bloque enfin le commit (elle était affichée puis ignorée) ; les noms de fichiers avec espaces passent ; ruff du projet (uv, `.venv`) avant le ruff global ; rustfmt prend l'édition du `Cargo.toml` au lieu de 2021 ; gofmt ne tourne plus sans fichier Go. Testé (`tests/pre-commit.test.ts`).
+- Hooks déclarés en forme exec (`"command": "node"` et `"args"`) : une seule ligne commitée pour Linux, macOS, Git Bash et PowerShell, au lieu d'une variante PowerShell incompatible avec un `settings.json` partagé.
+- Hook de vérification (`Stop`) : ne relance pas la commande si rien n'a changé depuis son dernier succès, et ne renvoie Claude au travail qu'une fois par tour (`stop_hook_active`), puis prévient l'utilisateur.
+- Note de passation : injectée seulement au démarrage et après `/clear` (matcher `startup|clear`), avec sa date, et signalée comme ancienne après 7 jours.
+- `/configure-project` : propose une commande « vérifier » si le projet n'en a pas, rappelle que `core.hooksPath` est à activer par chaque collègue, supprime le `settings.json.bak` après relecture.
+- README et `CLAUDE.md` : plus de référence à `tools/check.py`. Détection de `*.slnx`. Le workflow mensuel complète l'issue ouverte au lieu d'en créer une nouvelle.
+- Restes de la refonte supprimés (dossier `.worktrees/refonte`, worktree et branche fusionnée).
+
+### Changé
+- Fiches : la fiche `typescript` devient la base de tout projet npm ; les puces qu'elle porte déjà (complexité, `any`, `npm ci`, options de `tsconfig`) sont retirées des fiches Angular, Next.js, React-Vite et Vue. Angular : `strictTemplates` en `[tool]`. C# : `EnforceCodeStyleInBuild` remplace la puce d'information sur `.slnx`.
+- `/configure-project` écrit la fiche d'une stack qui n'en a pas (au lieu de seulement le signaler), pour que le kit reste utilisable sur n'importe quelle stack.
+
+- Fiches de stack et de version relues puce par puce : chaque puce est appuyée par une page officielle précise (et non plus une page d'accueil), reformulée selon sa source ou retirée ; sources mortes ou périmées remplacées (PHPUnit 13, pages Pages Router de Next.js 12, documentation archivée d'Angular 11).
+- Une fiche n'est plus enregistrée sur l'accord ligne à ligne de Nathan, mais après la vérification d'un agent neuf qui ne l'a pas écrite (`practices-verifier`, règle d'écriture).
+
+### Ajouté
+- Agent `practices-verifier` (lecture seule, modèle léger) : vérifie chaque puce d'une fiche contre ses sources avant l'enregistrement.
+- `/learn` lit aussi la mémoire automatique du projet (entrées `feedback` et `project`).
+- `/audit-practices` propose de retirer de `.claude/rules/` les règles dont l'écart est corrigé.
+- `npm run check:links` : ouvre chaque source des fiches et du guide (échec seulement sur un lien mort) ; lancé chaque mois par le workflow de fraîcheur.
+- `npm run check` vérifie que la première entrée du journal porte la version de `plugin.json`.
+- `$schema` dans le modèle de `settings.json` ; `claude plugin validate` dans la CI.
+- Guide : retirer l'ancien kit d'un projet, mettre à jour le plugin.
+
 ## 2.3.0 : 2026-12-20
 
 ### Changé
