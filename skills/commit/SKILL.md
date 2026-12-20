@@ -1,32 +1,32 @@
 ---
 name: commit
-description: Indexe, vérifie et crée un commit propre selon les conventions git du projet (Conventional Commits par défaut). À utiliser quand l'utilisateur tape /commit ou demande de commiter des changements.
+description: Stages, checks and creates a clean commit following the project's git conventions (Conventional Commits by default). Use when the user types /commit or asks to commit changes.
 disable-model-invocation: true
-argument-hint: "[indication ou message facultatif]"
+argument-hint: "[optional hint or message]"
 ---
 
-# /commit : des commits propres, vérifiés et conformes aux conventions
+# /commit: clean, checked commits that follow the conventions
 
-## Étape 1 : examiner l'état et les conventions
+## Step 1: examine the state and the conventions
 
-1. Lancer `git status -sb`, `git diff --stat` et `git log -n 10 --oneline`.
-2. Lire `CLAUDE.md` (et `CLAUDE.local.md` s'il existe) pour les règles git du projet : format des messages, langue, types et portées autorisés, politique de branches.
-3. Si le projet ne définit aucune convention, suivre **Conventional Commits 1.0.0** (`https://www.conventionalcommits.org/fr/v1.0.0/`) :
-   - en-tête `<type>[portée facultative][!]: <description>`, à l'impératif, 72 caractères au plus, sans point final ;
-   - types : `feat` (nouvelle fonctionnalité), `fix` (correction), `build`, `chore`, `ci`, `docs`, `perf`, `refactor`, `revert`, `style`, `test` ;
-   - changement incompatible : `!` avant les deux-points (`feat(api)!: supprimer la v1`) ou pied de page `BREAKING CHANGE: <explication>` ;
-   - corps facultatif après une ligne vide (expliquer le *pourquoi*, pas le *quoi*) ; pieds de page facultatifs (`Refs: #123`).
+1. Run `git status -sb`, `git diff --stat` and `git log -n 10 --oneline`.
+2. Read `CLAUDE.md` (and `CLAUDE.local.md` if it exists) for the project's git rules: message format, language, allowed types and scopes, branch policy.
+3. If the project defines no convention, follow **Conventional Commits 1.0.0** (`https://www.conventionalcommits.org/en/v1.0.0/`):
+   - header `<type>[optional scope][!]: <description>`, in the imperative, 72 characters at most, no final period;
+   - types: `feat` (new feature), `fix` (bug fix), `build`, `chore`, `ci`, `docs`, `perf`, `refactor`, `revert`, `style`, `test`;
+   - breaking change: `!` before the colon (`feat(api)!: remove v1`) or a `BREAKING CHANGE: <explanation>` footer;
+   - optional body after a blank line (explain the *why*, not the *what*); optional footers (`Refs: #123`).
 
-## Étape 2 : sécurité et périmètre
+## Step 2: safety and scope
 
-- **Ne jamais indexer de secrets ni d'artefacts locaux** : `.env*` (sauf `.env.example`, `.env.template`, `.env.sample`), `*.pem`, `*.key`, `credentials*`, `*.bak`, `.claude/passation.md`.
-- **Regarder les fichiers non suivis** : indexer ceux qui appartiennent au changement, signaler les autres.
-- **Un changement logique par commit** : si l'arbre de travail mêle des changements sans rapport, les répartir en plusieurs commits.
-- **Contrôles ciblés, pas la vérification complète** : lancer les tests des fichiers modifiés (la commande de test ciblé du `CLAUDE.md`, s'il y en a une) et le linter sur ces fichiers seulement. Ignorer pour de simples modifications de documentation ou de commentaires. La commande « vérifier » complète se lance avant de pousser ou d'ouvrir une demande de fusion.
+- **Never stage secrets or local artifacts**: `.env*` (except `.env.example`, `.env.template`, `.env.sample`), `*.pem`, `*.key`, `credentials*`, `*.bak`, `.claude/handover.md`.
+- **Look at untracked files**: stage those that belong to the change, report the others.
+- **One logical change per commit**: if the working tree mixes unrelated changes, split them into several commits.
+- **Targeted checks, not the full verification**: run the tests of the modified files (the targeted test command in `CLAUDE.md`, if there is one) and the linter on those files only. Skip for plain documentation or comment changes. The full "verify" command runs before pushing or opening a merge request.
 
-## Étape 3 : indexer et commiter
+## Step 3: stage and commit
 
-1. Proposer les fichiers à indexer et le message du commit (en tenant compte de `$ARGUMENTS` s'il est donné).
-2. Indexer explicitement (`git add <chemins>`), puis lancer `git commit -m "<message>"`.
-3. Ne jamais lancer `git push` sans demande explicite de l'utilisateur.
-4. Ne jamais amender ni réécrire un commit déjà poussé : faire un nouveau commit.
+1. Propose the files to stage and the commit message (taking `$ARGUMENTS` into account if given).
+2. Stage explicitly (`git add <paths>`), then run `git commit -m "<message>"`.
+3. Never run `git push` without an explicit request from the user.
+4. Never amend or rewrite a commit already pushed: make a new commit.
