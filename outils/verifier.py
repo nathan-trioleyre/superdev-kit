@@ -16,6 +16,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 NOM_PLUGIN = "superdev-kit"
 LIMITE_DESCRIPTION = 1536
@@ -100,9 +101,7 @@ def _verifier_entete(
 ) -> list[str]:
     erreurs: list[str] = []
     if donnees.get(cle) != attendu:
-        erreurs.append(
-            f"{nom} : {cle} « {donnees.get(cle)} » différent de « {attendu} »"
-        )
+        erreurs.append(f"{nom} : {cle} « {donnees.get(cle)} » différent de « {attendu} »")
     sources = donnees.get("sources")
     if not isinstance(sources, list) or not sources:
         erreurs.append(f"{nom} : sources doit être une liste non vide d'URL")
@@ -114,9 +113,7 @@ def _verifier_entete(
             raise ValueError(date)
         datetime.date.fromisoformat(date)
     except ValueError:
-        erreurs.append(
-            f"{nom} : derniere_verification doit être une date AAAA-MM-JJ valide"
-        )
+        erreurs.append(f"{nom} : derniere_verification doit être une date AAAA-MM-JJ valide")
     return erreurs
 
 
@@ -127,14 +124,13 @@ def _verifier_pratiques(nom: str, corps: str, maximum: int) -> list[str]:
     erreurs: list[str] = []
     if not 1 <= len(puces) <= maximum:
         erreurs.append(
-            f"{nom} : section « {TITRE_PRATIQUES} » : {len(puces)} puces (de 1 à {maximum} attendues)"
+            f"{nom} : section « {TITRE_PRATIQUES} » : "
+            f"{len(puces)} puces (de 1 à {maximum} attendues)"
         )
     for puce in puces:
         etiquette = next((e for e in ETIQUETTES if puce.startswith(e)), None)
         if etiquette is None:
-            erreurs.append(
-                f"{nom} : puce sans étiquette [outil] ou [jugement] : « {puce[:60]} »"
-            )
+            erreurs.append(f"{nom} : puce sans étiquette [outil] ou [jugement] : « {puce[:60]} »")
         elif etiquette == "[outil] " and not REGLE_ENTRE_BACKTICKS.search(puce):
             erreurs.append(
                 f"{nom} : puce [outil] sans règle citée entre backticks : « {puce[:60]} »"
@@ -144,9 +140,7 @@ def _verifier_pratiques(nom: str, corps: str, maximum: int) -> list[str]:
 
 def _verifier_sans_choix(nom: str, corps: str) -> list[str]:
     if _puces(corps, TITRE_CHOIX) is not None:
-        return [
-            f"{nom} : la section « {TITRE_CHOIX} » n'existe que dans les fiches de stack"
-        ]
+        return [f"{nom} : la section « {TITRE_CHOIX} » n'existe que dans les fiches de stack"]
     return []
 
 
@@ -161,7 +155,8 @@ def verifier_fiche_stack(chemin: Path) -> list[str]:
         erreurs.append(f"{nom} : section « {TITRE_CHOIX} » absente")
     elif not CHOIX_MIN <= len(choix) <= CHOIX_MAX:
         erreurs.append(
-            f"{nom} : section « {TITRE_CHOIX} » : {len(choix)} puces ({CHOIX_MIN} à {CHOIX_MAX} attendues)"
+            f"{nom} : section « {TITRE_CHOIX} » : "
+            f"{len(choix)} puces ({CHOIX_MIN} à {CHOIX_MAX} attendues)"
         )
     return erreurs + _verifier_pratiques(nom, corps, MAX_PRATIQUES)
 
@@ -174,7 +169,8 @@ def verifier_fiche_version(chemin: Path) -> list[str]:
     erreurs = _verifier_entete(nom, donnees, "version", chemin.stem)
     if donnees.get("stack") != chemin.parent.parent.name:
         erreurs.append(
-            f"{nom} : stack « {donnees.get('stack')} » différent du dossier « {chemin.parent.parent.name} »"
+            f"{nom} : stack « {donnees.get('stack')} » "
+            f"différent du dossier « {chemin.parent.parent.name} »"
         )
     return (
         erreurs
@@ -190,9 +186,7 @@ def verifier_fiche_generale(chemin: Path) -> list[str]:
         return [f"{nom} : frontmatter absent"]
     erreurs = _verifier_entete(nom, donnees, "theme", chemin.stem)
     return (
-        erreurs
-        + _verifier_sans_choix(nom, corps)
-        + _verifier_pratiques(nom, corps, MAX_PRATIQUES)
+        erreurs + _verifier_sans_choix(nom, corps) + _verifier_pratiques(nom, corps, MAX_PRATIQUES)
     )
 
 
@@ -219,13 +213,11 @@ def verifier_skill(dossier: Path) -> list[str]:
             f"{nom} : description de {len(description)} caractères (maximum {LIMITE_DESCRIPTION})"
         )
     if len(lignes) >= LIMITE_LIGNES_SKILL:
-        erreurs.append(
-            f"{nom} : {len(lignes)} lignes, il en faut moins de {LIMITE_LIGNES_SKILL}"
-        )
+        erreurs.append(f"{nom} : {len(lignes)} lignes, il en faut moins de {LIMITE_LIGNES_SKILL}")
     return erreurs
 
 
-def _lire_json(chemin: Path, erreurs: list[str]) -> dict | None:
+def _lire_json(chemin: Path, erreurs: list[str]) -> dict[str, Any] | None:
     nom = _nom(chemin)
     if not chemin.is_file():
         erreurs.append(f"{nom} : fichier absent")
@@ -248,14 +240,10 @@ def verifier_manifestes(racine: Path) -> list[str]:
     plugin = _lire_json(dossier / "plugin.json", erreurs)
     if plugin is not None:
         if plugin.get("name") != NOM_PLUGIN:
-            erreurs.append(
-                f".claude-plugin/plugin.json : name doit valoir « {NOM_PLUGIN} »"
-            )
+            erreurs.append(f".claude-plugin/plugin.json : name doit valoir « {NOM_PLUGIN} »")
         version = plugin.get("version")
         if not isinstance(version, str) or not SEMVER.match(version):
-            erreurs.append(
-                ".claude-plugin/plugin.json : version doit être au format X.Y.Z"
-            )
+            erreurs.append(".claude-plugin/plugin.json : version doit être au format X.Y.Z")
         description = plugin.get("description")
         if not isinstance(description, str) or not description.strip():
             erreurs.append(".claude-plugin/plugin.json : description absente ou vide")
@@ -266,10 +254,7 @@ def verifier_manifestes(racine: Path) -> list[str]:
         if marketplace.get("name") != NOM_PLUGIN:
             erreurs.append(f"{nom} : name doit valoir « {NOM_PLUGIN} »")
         proprietaire = marketplace.get("owner")
-        if (
-            not isinstance(proprietaire, dict)
-            or not str(proprietaire.get("name", "")).strip()
-        ):
+        if not isinstance(proprietaire, dict) or not str(proprietaire.get("name", "")).strip():
             erreurs.append(f"{nom} : owner.name absent ou vide")
         plugins = marketplace.get("plugins")
         if not isinstance(plugins, list) or len(plugins) != 1:
@@ -326,9 +311,7 @@ def verifier_depot(racine: Path) -> list[str]:
 
     pratiques = racine / "pratiques"
     if pratiques.is_dir():
-        for stack in sorted(
-            p for p in pratiques.iterdir() if p.is_dir() and p.name != "general"
-        ):
+        for stack in sorted(p for p in pratiques.iterdir() if p.is_dir() and p.name != "general"):
             fiche = stack / "pratiques.md"
             if fiche.is_file():
                 erreurs += verifier_fiche_stack(fiche)

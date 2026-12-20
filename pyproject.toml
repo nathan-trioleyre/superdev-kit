@@ -1,0 +1,22 @@
+# Configuration des outils du kit (aucune dépendance d'exécution : bibliothèque standard seulement).
+# Réglages tirés de pratiques/python/pratiques.md.
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C90", "S", "RUF"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+# mypy 2.x ne vérifie plus en 3.9 ; ruff (target-version py39) garde la syntaxe compatible 3.9.
+python_version = "3.10"
+strict = true
+warn_unreachable = true
+files = ["outils", "tests"]

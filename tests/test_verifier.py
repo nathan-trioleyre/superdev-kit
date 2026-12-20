@@ -1,5 +1,7 @@
 """Tests du vérificateur de cohérence du dépôt (outils/verifier.py)."""
 
+from __future__ import annotations
+
 import contextlib
 import copy
 import io
@@ -7,7 +9,9 @@ import json
 import sys
 import tempfile
 import unittest
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "outils"))
 
@@ -27,37 +31,33 @@ PRATIQUES = [
 
 
 def fiche(
-    cle="stack",
-    valeur="go",
-    sources=("https://go.dev/doc",),
-    date="2026-11-28",
-    choix=CHOIX_PAR_DEFAUT,
-    pratiques=PRATIQUES,
-    extra="",
-):
+    cle: str = "stack",
+    valeur: str = "go",
+    sources: Sequence[str] = ("https://go.dev/doc",),
+    date: str = "2026-11-28",
+    choix: Sequence[str] | None = CHOIX_PAR_DEFAUT,
+    pratiques: Sequence[str] = PRATIQUES,
+    extra: str = "",
+) -> str:
     """Construit le texte d'une fiche ; `choix=None` omet la section."""
-    lignes = (
-        ["---", f"{cle}: {valeur}", extra] if extra else ["---", f"{cle}: {valeur}"]
-    )
+    lignes = ["---", f"{cle}: {valeur}", extra] if extra else ["---", f"{cle}: {valeur}"]
     lignes.append("sources:")
     lignes += [f"  - {s}" for s in sources]
     lignes += [f"derniere_verification: {date}", "---"]
     if choix is not None:
-        lignes += (
-            ["## Choix par défaut (projet neuf)"] + [f"- {c}" for c in choix] + [""]
-        )
+        lignes += ["## Choix par défaut (projet neuf)"] + [f"- {c}" for c in choix] + [""]
     lignes += ["## Pratiques"] + [f"- {p}" for p in pratiques]
     return "\n".join(lignes) + "\n"
 
 
-def ecrire(racine, relatif, contenu):
+def ecrire(racine: str | Path, relatif: str, contenu: str) -> Path:
     chemin = Path(racine) / relatif
     chemin.parent.mkdir(parents=True, exist_ok=True)
     chemin.write_text(contenu, encoding="utf-8")
     return chemin
 
 
-def settings_valide():
+def settings_valide() -> dict[str, Any]:
     return {
         "permissions": {
             "allow": ["Bash(git status *)"],
@@ -75,13 +75,11 @@ def settings_valide():
     }
 
 
-def manifestes_valides(racine):
+def manifestes_valides(racine: str | Path) -> None:
     ecrire(
         racine,
         ".claude-plugin/plugin.json",
-        json.dumps(
-            {"name": "superdev-kit", "version": "2.0.0", "description": DESCRIPTION}
-        ),
+        json.dumps({"name": "superdev-kit", "version": "2.0.0", "description": DESCRIPTION}),
     )
     ecrire(
         racine,
@@ -103,160 +101,157 @@ def manifestes_valides(racine):
 
 
 class TestLireFrontmatter(unittest.TestCase):
-    def test_frontmatter_liste_et_scalaires(self):
+    def test_frontmatter_liste_et_scalaires(self) -> None:
         texte = "---\nstack: go\nsources:\n  - https://go.dev\n---\ncorps"
         self.assertEqual(
             verifier.lire_frontmatter(texte),
             ({"stack": "go", "sources": ["https://go.dev"]}, "corps"),
         )
 
-    def test_sans_frontmatter_renvoie_le_texte_tel_quel(self):
-        self.assertEqual(
-            verifier.lire_frontmatter("juste du texte"), ({}, "juste du texte")
-        )
+    def test_sans_frontmatter_renvoie_le_texte_tel_quel(self) -> None:
+        self.assertEqual(verifier.lire_frontmatter("juste du texte"), ({}, "juste du texte"))
 
 
 class TestFicheStack(unittest.TestCase):
-    def verifier(self, texte, stack="go"):
+    def verifier(self, texte: str, stack: str = "go") -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
             chemin = ecrire(tmp, f"pratiques/{stack}/pratiques.md", texte)
             return verifier.verifier_fiche_stack(chemin)
 
-    def test_fiche_stack_valide_sans_erreur(self):
+    def test_fiche_stack_valide_sans_erreur(self) -> None:
         self.assertEqual(self.verifier(fiche()), [])
 
-    def test_fiche_stack_stack_different_du_dossier(self):
+    def test_fiche_stack_stack_different_du_dossier(self) -> None:
         erreurs = self.verifier(fiche(valeur="rust"))
         self.assertTrue(any("stack" in e for e in erreurs), erreurs)
 
-    def test_fiche_stack_source_non_https(self):
+    def test_fiche_stack_source_non_https(self) -> None:
         erreurs = self.verifier(fiche(sources=("http://go.dev/doc",)))
         self.assertTrue(any("sources" in e for e in erreurs), erreurs)
 
-    def test_fiche_stack_sans_source(self):
+    def test_fiche_stack_sans_source(self) -> None:
         erreurs = self.verifier(fiche(sources=()))
         self.assertTrue(any("sources" in e for e in erreurs), erreurs)
 
-    def test_fiche_stack_date_invalide(self):
+    def test_fiche_stack_date_invalide(self) -> None:
         erreurs = self.verifier(fiche(date="2026-13-01"))
         self.assertTrue(any("derniere_verification" in e for e in erreurs), erreurs)
 
-    def test_fiche_stack_choix_trop_longs(self):
+    def test_fiche_stack_choix_trop_longs(self) -> None:
         erreurs = self.verifier(fiche(choix=[f"Choix {i}" for i in range(6)]))
         self.assertTrue(any("Choix par défaut" in e for e in erreurs), erreurs)
 
-    def test_fiche_stack_sans_choix(self):
+    def test_fiche_stack_sans_choix(self) -> None:
         erreurs = self.verifier(fiche(choix=None))
         self.assertTrue(any("Choix par défaut" in e for e in erreurs), erreurs)
 
-    def test_fiche_stack_21_pratiques(self):
+    def test_fiche_stack_21_pratiques(self) -> None:
         pratiques = [f"[jugement] Pratique numéro {i}." for i in range(21)]
         erreurs = self.verifier(fiche(pratiques=pratiques))
         self.assertTrue(any("Pratiques" in e for e in erreurs), erreurs)
 
-    def test_fiche_stack_20_pratiques_acceptees(self):
+    def test_fiche_stack_20_pratiques_acceptees(self) -> None:
         pratiques = [f"[jugement] Pratique numéro {i}." for i in range(20)]
         self.assertEqual(self.verifier(fiche(pratiques=pratiques)), [])
 
-    def test_fiche_stack_puce_sans_etiquette(self):
+    def test_fiche_stack_puce_sans_etiquette(self) -> None:
         erreurs = self.verifier(fiche(pratiques=["Une pratique sans étiquette."]))
         self.assertTrue(any("étiquette" in e for e in erreurs), erreurs)
 
-    def test_fiche_stack_outil_sans_regle_citee(self):
-        erreurs = self.verifier(
-            fiche(pratiques=["[outil] Une pratique sans règle de linter."])
-        )
+    def test_fiche_stack_outil_sans_regle_citee(self) -> None:
+        erreurs = self.verifier(fiche(pratiques=["[outil] Une pratique sans règle de linter."]))
         self.assertTrue(any("backticks" in e for e in erreurs), erreurs)
 
 
 class TestFicheVersion(unittest.TestCase):
-    def verifier(self, texte, nom="21"):
+    def verifier(self, texte: str, nom: str = "21") -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
             chemin = ecrire(tmp, f"pratiques/angular/versions/{nom}.md", texte)
             return verifier.verifier_fiche_version(chemin)
 
-    def version(self, extra="version: 21", **kw):
+    def version(self, extra: str = "version: 21", **kw: Any) -> str:
         return fiche(cle="stack", valeur="angular", choix=None, extra=extra, **kw)
 
-    def test_fiche_version_valide_sans_erreur(self):
+    def test_fiche_version_valide_sans_erreur(self) -> None:
         self.assertEqual(self.verifier(self.version()), [])
 
-    def test_fiche_version_9_pratiques_refusee(self):
+    def test_fiche_version_9_pratiques_refusee(self) -> None:
         pratiques = [f"[jugement] Pratique numéro {i}." for i in range(9)]
         erreurs = self.verifier(self.version(pratiques=pratiques))
         self.assertTrue(any("Pratiques" in e for e in erreurs), erreurs)
 
-    def test_fiche_version_avec_choix_refusee(self):
+    def test_fiche_version_avec_choix_refusee(self) -> None:
         texte = fiche(cle="stack", valeur="angular", extra="version: 21")
         erreurs = self.verifier(texte)
         self.assertTrue(any("Choix par défaut" in e for e in erreurs), erreurs)
 
-    def test_fiche_version_version_differente_du_fichier(self):
+    def test_fiche_version_version_differente_du_fichier(self) -> None:
         erreurs = self.verifier(self.version(extra="version: 22"))
-        self.assertTrue(
-            any("version « 22 » différent de « 21 »" in e for e in erreurs), erreurs
-        )
+        self.assertTrue(any("version « 22 » différent de « 21 »" in e for e in erreurs), erreurs)
 
 
 class TestFicheGenerale(unittest.TestCase):
-    def verifier(self, texte, nom="securite"):
+    def verifier(self, texte: str, nom: str = "securite") -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
             chemin = ecrire(tmp, f"pratiques/general/{nom}.md", texte)
             return verifier.verifier_fiche_generale(chemin)
 
-    def test_fiche_generale_valide_sans_erreur(self):
+    def test_fiche_generale_valide_sans_erreur(self) -> None:
         texte = fiche(cle="theme", valeur="securite", choix=None)
         self.assertEqual(self.verifier(texte), [])
 
-    def test_fiche_generale_theme_different_du_fichier(self):
+    def test_fiche_generale_theme_different_du_fichier(self) -> None:
         texte = fiche(cle="theme", valeur="tests", choix=None)
         erreurs = self.verifier(texte)
         self.assertTrue(any("theme" in e for e in erreurs), erreurs)
 
 
 class TestSkill(unittest.TestCase):
-    def verifier(self, contenu, dossier="mon-skill"):
+    def verifier(self, contenu: str, dossier: str = "mon-skill") -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
             ecrire(tmp, f"skills/{dossier}/SKILL.md", contenu)
             return verifier.verifier_skill(Path(tmp) / "skills" / dossier)
 
     def skill(
-        self, nom="mon-skill", description="Fait quelque chose.", lignes_en_plus=0
-    ):
+        self,
+        nom: str = "mon-skill",
+        description: str = "Fait quelque chose.",
+        lignes_en_plus: int = 0,
+    ) -> str:
         corps = "\n".join(f"ligne {i}" for i in range(lignes_en_plus))
         return f"---\nname: {nom}\ndescription: {description}\n---\n{corps}\n"
 
-    def test_skill_valide_sans_erreur(self):
+    def test_skill_valide_sans_erreur(self) -> None:
         self.assertEqual(self.verifier(self.skill()), [])
 
-    def test_skill_sans_frontmatter_ligne_1(self):
+    def test_skill_sans_frontmatter_ligne_1(self) -> None:
         erreurs = self.verifier("\n" + self.skill())
         self.assertTrue(any("ligne 1" in e for e in erreurs), erreurs)
 
-    def test_skill_nom_different_du_dossier(self):
+    def test_skill_nom_different_du_dossier(self) -> None:
         erreurs = self.verifier(self.skill(nom="autre-nom"))
         self.assertTrue(any("name" in e for e in erreurs), erreurs)
 
-    def test_skill_description_trop_longue(self):
+    def test_skill_description_trop_longue(self) -> None:
         erreurs = self.verifier(self.skill(description="x" * 1537))
         self.assertTrue(any("description" in e for e in erreurs), erreurs)
 
-    def test_skill_description_de_1536_caracteres_acceptee(self):
+    def test_skill_description_de_1536_caracteres_acceptee(self) -> None:
         self.assertEqual(self.verifier(self.skill(description="x" * 1536)), [])
 
-    def test_skill_description_vide(self):
+    def test_skill_description_vide(self) -> None:
         erreurs = self.verifier(self.skill(description=""))
         self.assertTrue(any("description" in e for e in erreurs), erreurs)
 
-    def test_skill_500_lignes_refuse(self):
+    def test_skill_500_lignes_refuse(self) -> None:
         # 4 lignes de frontmatter + 496 lignes de corps = 500 lignes
         erreurs = self.verifier(self.skill(lignes_en_plus=496))
         self.assertTrue(any("500" in e for e in erreurs), erreurs)
 
-    def test_skill_499_lignes_accepte(self):
+    def test_skill_499_lignes_accepte(self) -> None:
         self.assertEqual(self.verifier(self.skill(lignes_en_plus=495)), [])
 
-    def test_skill_sans_fichier_skill_md(self):
+    def test_skill_sans_fichier_skill_md(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "skills" / "vide").mkdir(parents=True)
             erreurs = verifier.verifier_skill(Path(tmp) / "skills" / "vide")
@@ -264,18 +259,18 @@ class TestSkill(unittest.TestCase):
 
 
 class TestManifestes(unittest.TestCase):
-    def test_manifestes_valides(self):
+    def test_manifestes_valides(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             manifestes_valides(tmp)
             self.assertEqual(verifier.verifier_manifestes(Path(tmp)), [])
 
-    def test_manifestes_absents(self):
+    def test_manifestes_absents(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             erreurs = verifier.verifier_manifestes(Path(tmp))
         self.assertTrue(any("plugin.json" in e for e in erreurs), erreurs)
         self.assertTrue(any("marketplace.json" in e for e in erreurs), erreurs)
 
-    def test_manifestes_version_non_semver(self):
+    def test_manifestes_version_non_semver(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             manifestes_valides(tmp)
             ecrire(
@@ -292,7 +287,7 @@ class TestManifestes(unittest.TestCase):
             erreurs = verifier.verifier_manifestes(Path(tmp))
         self.assertTrue(any("version" in e for e in erreurs), erreurs)
 
-    def test_marketplace_source_differente(self):
+    def test_marketplace_source_differente(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             manifestes_valides(tmp)
             ecrire(
@@ -311,7 +306,7 @@ class TestManifestes(unittest.TestCase):
 
 
 class TestSettingsModele(unittest.TestCase):
-    def verifier(self, settings):
+    def verifier(self, settings: dict[str, Any]) -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
             chemin = ecrire(
                 tmp,
@@ -320,22 +315,22 @@ class TestSettingsModele(unittest.TestCase):
             )
             return verifier.verifier_settings_modele(chemin)
 
-    def test_settings_modele_valide(self):
+    def test_settings_modele_valide(self) -> None:
         self.assertEqual(self.verifier(settings_valide()), [])
 
-    def test_settings_modele_avec_hooks_refuse(self):
+    def test_settings_modele_avec_hooks_refuse(self) -> None:
         settings = settings_valide()
         settings["hooks"] = {}
         erreurs = self.verifier(settings)
         self.assertTrue(any("hooks" in e for e in erreurs), erreurs)
 
-    def test_settings_modele_deny_manquant(self):
+    def test_settings_modele_deny_manquant(self) -> None:
         settings = settings_valide()
         settings["permissions"]["deny"].remove("Read(**/.env)")
         erreurs = self.verifier(settings)
         self.assertTrue(any("Read(**/.env)" in e for e in erreurs), erreurs)
 
-    def test_settings_modele_laisse_env_example_lisible(self):
+    def test_settings_modele_laisse_env_example_lisible(self) -> None:
         for motif in ("Read(**/.env*)", "Read(./.env*)"):
             with self.subTest(motif=motif):
                 settings = copy.deepcopy(settings_valide())
@@ -343,7 +338,7 @@ class TestSettingsModele(unittest.TestCase):
                 erreurs = self.verifier(settings)
                 self.assertTrue(any(".env.example" in e for e in erreurs), erreurs)
 
-    def test_settings_modele_json_invalide(self):
+    def test_settings_modele_json_invalide(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             chemin = ecrire(tmp, "settings.json", "{pas du json")
             erreurs = verifier.verifier_settings_modele(chemin)
@@ -351,33 +346,29 @@ class TestSettingsModele(unittest.TestCase):
 
 
 class TestMain(unittest.TestCase):
-    def lancer(self, racine):
+    def lancer(self, racine: str | Path) -> int:
         with contextlib.redirect_stdout(io.StringIO()):
             return verifier.main([str(racine)])
 
-    def test_main_renvoie_0_sur_depot_vide_valide(self):
+    def test_main_renvoie_0_sur_depot_vide_valide(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             manifestes_valides(tmp)
             self.assertEqual(self.lancer(tmp), 0)
 
-    def test_main_renvoie_1_si_erreur(self):
+    def test_main_renvoie_1_si_erreur(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             manifestes_valides(tmp)
             ecrire(tmp, "pratiques/go/pratiques.md", fiche(valeur="rust"))
             self.assertEqual(self.lancer(tmp), 1)
 
-    def test_depot_agrege_les_erreurs_de_toutes_les_familles(self):
+    def test_depot_agrege_les_erreurs_de_toutes_les_familles(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             manifestes_valides(tmp)
             ecrire(tmp, "pratiques/go/pratiques.md", fiche(valeur="rust"))
             ecrire(tmp, "skills/mon-skill/SKILL.md", "pas de frontmatter\n")
             erreurs = verifier.verifier_depot(Path(tmp))
-        self.assertTrue(
-            any(e.startswith("pratiques/go/pratiques.md") for e in erreurs), erreurs
-        )
-        self.assertTrue(
-            any(e.startswith("skills/mon-skill/SKILL.md") for e in erreurs), erreurs
-        )
+        self.assertTrue(any(e.startswith("pratiques/go/pratiques.md") for e in erreurs), erreurs)
+        self.assertTrue(any(e.startswith("skills/mon-skill/SKILL.md") for e in erreurs), erreurs)
 
 
 if __name__ == "__main__":
