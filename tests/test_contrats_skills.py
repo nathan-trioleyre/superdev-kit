@@ -70,63 +70,112 @@ class TestAucunRenvoiAuxPresets(unittest.TestCase):
 
 
 class TestFichesCI(unittest.TestCase):
-    def test_la_fiche_github_actions_existe(self):
-        self.assertTrue((RACINE / "pratiques" / "github-actions" / "pratiques.md").is_file())
+    def test_chaque_fiche_de_ci_porte_le_nom_de_son_dossier(self):
+        for stack in ("github-actions", "gitlab-ci"):
+            with self.subTest(stack=stack):
+                fiche = RACINE / "pratiques" / stack / "pratiques.md"
+                self.assertTrue(fiche.is_file())
+                self.assertRegex(fiche.read_text(encoding="utf-8"), rf"(?m)^stack: {stack}$")
 
-    def test_la_fiche_gitlab_ci_existe(self):
-        self.assertTrue((RACINE / "pratiques" / "gitlab-ci" / "pratiques.md").is_file())
+
+def paragraphe(texte, debut):
+    """Le bloc qui commence à la ligne contenant `debut`, jusqu'à la ligne vide ou au titre suivant."""
+    lignes = texte.splitlines()
+    index = next(i for i, ligne in enumerate(lignes) if debut in ligne)
+    bloc = [lignes[index]]
+    for ligne in lignes[index + 1 :]:
+        if not ligne.strip() or ligne.startswith("#"):
+            break
+        bloc.append(ligne)
+    return "\n".join(bloc)
 
 
 class TestEditeurEtCI(unittest.TestCase):
-    configurer = (RACINE / "skills" / "configurer-projet" / "SKILL.md").read_text(encoding="utf-8")
-    audit = (RACINE / "skills" / "audit-pratiques" / "SKILL.md").read_text(encoding="utf-8")
+    configurer = lire("skills/configurer-projet/SKILL.md")
+    audit = lire("skills/audit-pratiques/SKILL.md")
 
     def test_configurer_projet_traite_chaque_editeur(self):
-        for attendu in (".vscode/settings.json", ".vscode/extensions.json", "Visual Studio", ".idea/", "JetBrains"):
-            with self.subTest(attendu=attendu):
-                self.assertIn(attendu, self.configurer)
+        bloc = paragraphe(self.configurer, "**Éditeur et CI**")
+        for editeur, attendu in (
+            ("VS Code", ".vscode/settings.json"),
+            ("VS Code", ".vscode/extensions.json"),
+            ("Visual Studio", "Directory.Build.props"),
+            ("JetBrains", "sans modifier `.idea/`"),
+        ):
+            with self.subTest(editeur=editeur, attendu=attendu):
+                ligne = next(ligne for ligne in bloc.splitlines() if f"**{editeur}**" in ligne)
+                self.assertIn(attendu, ligne)
 
     def test_configurer_projet_compare_la_ci_a_verifier(self):
-        for attendu in (".gitlab-ci.yml", ".github/workflows", "même commande « vérifier »"):
+        bloc = paragraphe(self.configurer, "**Éditeur et CI**")
+        ligne = next(ligne for ligne in bloc.splitlines() if "**CI**" in ligne)
+        for attendu in (".gitlab-ci.yml", ".github/workflows", "même commande « vérifier »", "`github-actions`", "`gitlab-ci`"):
             with self.subTest(attendu=attendu):
-                self.assertIn(attendu, self.configurer)
+                self.assertIn(attendu, ligne)
 
-    def test_audit_charge_les_fiches_de_ci(self):
-        for attendu in ("github-actions", "gitlab-ci"):
+    def test_audit_charge_chaque_fiche_de_ci_selon_la_plateforme(self):
+        ligne = next(ligne for ligne in self.audit.splitlines() if ligne.startswith("5. **CI**"))
+        self.assertRegex(ligne, r"github-actions/pratiques\.md` si `\.github/workflows/` existe")
+        self.assertRegex(ligne, r"gitlab-ci/pratiques\.md` si `\.gitlab-ci\.yml` existe")
+
+    def test_audit_compare_l_editeur_et_la_ci(self):
+        ligne = next(ligne for ligne in self.audit.splitlines() if ligne.startswith("- **Éditeur et CI**"))
+        for attendu in ("contrôleur concurrent", "même commande « vérifier »", "Important"):
             with self.subTest(attendu=attendu):
-                self.assertIn(attendu, self.audit)
+                self.assertIn(attendu, ligne)
 
 
 class TestModelesCites(unittest.TestCase):
     def test_chaque_modele_cite_par_un_skill_existe(self):
-
+        cites = 0
         for skill in sorted((RACINE / "skills").glob("*/SKILL.md")):
             texte = skill.read_text(encoding="utf-8")
             for nom in re.findall(r"\$\{CLAUDE_SKILL_DIR\}/modeles/([^`\s]+)", texte):
+                cites += 1
                 with self.subTest(skill=skill.parent.name, modele=nom):
                     self.assertTrue((skill.parent / "modeles" / nom).is_file())
+        self.assertGreater(cites, 0, "aucun modèle cité : l'expression ne trouve plus rien")
 
 
 class TestCIDuKit(unittest.TestCase):
     WORKFLOW = RACINE / ".github" / "workflows" / "verifier.yml"
 
+    def lignes_actives(self):
+        return [
+            ligne
+            for ligne in self.WORKFLOW.read_text(encoding="utf-8").splitlines()
+            if ligne.strip() and not ligne.lstrip().startswith("#")
+        ]
+
+    def job(self, nom):
+        lignes = self.lignes_actives()
+        index = lignes.index(f"  {nom}:")
+        bloc = []
+        for ligne in lignes[index + 1 :]:
+            if re.match(r"^ {0,2}\S", ligne):
+                break
+            bloc.append(ligne)
+        return "\n".join(bloc)
+
     def test_les_actions_sont_epinglees_par_sha(self):
-        uses = re.findall(r"uses:\s*(\S+)", self.WORKFLOW.read_text(encoding="utf-8"))
+        uses = re.findall(r"uses:\s*(\S+)", "\n".join(self.lignes_actives()))
         self.assertTrue(uses)
         for action in uses:
-            if action.startswith("docker://"):
-                self.assertRegex(action, r"@sha256:[0-9a-f]{64}$")
-            else:
-                self.assertRegex(action, r"@[0-9a-f]{40}$")
+            with self.subTest(action=action):
+                if action.startswith("docker://"):
+                    self.assertRegex(action, r"@sha256:[0-9a-f]{64}$")
+                else:
+                    self.assertRegex(action, r"@[0-9a-f]{40}$")
 
     def test_dependabot_surveille_les_actions(self):
         dependabot = RACINE / ".github" / "dependabot.yml"
         self.assertTrue(dependabot.is_file())
-        self.assertRegex(dependabot.read_text(encoding="utf-8"),
-                         r'package-ecosystem:\s*"?github-actions"?')
+        self.assertRegex(dependabot.read_text(encoding="utf-8"), r'package-ecosystem:\s*"?github-actions"?')
 
-    def test_actionlint_verifie_les_workflows(self):
-        self.assertIn("actionlint", self.WORKFLOW.read_text(encoding="utf-8"))
+    def test_un_job_lance_actionlint(self):
+        job = self.job("actionlint")
+        self.assertIn("download-actionlint.bash", job)
+        self.assertRegex(job, r"run:\s*\$\{\{\s*steps\.get_actionlint\.outputs\.executable\s*\}\}")
 
 
 class TestAuditPratiques(unittest.TestCase):
