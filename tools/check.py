@@ -2,7 +2,7 @@
 """Consistency checker for the superdev-kit repository.
 
 Checks the practice sheets, the skills, the plugin manifests and the settings
-template. Standard library only (Python 3.9 or later).
+template. Standard library only (Python 3.10 or later).
 
 Usage: python tools/check.py [root]   (root = current directory by default)
 Exit code: 0 if everything is consistent, 1 otherwise.
