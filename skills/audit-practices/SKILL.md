@@ -14,7 +14,7 @@ You compare the project's code with the kit's practice sheets, you return a prio
 
 - **Scope**: `git diff <ref>` plus the untracked files; `<ref>` defaults to the merge-base with the main branch, else `HEAD`. Load the sheets of the stacks the changed files belong to (step 1, items 1 to 3) and the relevant general sheets.
 - **Check**: each `[judgment]` practice against the changed lines only; a gap outside the changes is not reported. The `[tool]` practices are the linter's job. Each gap gives `file:line`, the practice, its source and a severity (Critical, Important, Minor); an observation outside the sheets has no severity.
-- **Output**: a summary in the conversation, Critical and Important first, each with the fix to make. "No gap" is a valid, short answer. On a large diff, delegate the search to `superdev-kit:practices-explorer`.
+- **Output**: a summary in the conversation, Critical and Important first, each with the fix to make. "No gap" is a valid, short answer, but on an empty diff say "no changes since <ref>", not "no gap". On the main branch, pass the base commit of the task (`diff <sha>`): the default reference is then `HEAD` and the diff is empty. On a large diff, delegate the search to `superdev-kit:practices-explorer`.
 - **In diff mode, write nothing and ask nothing**: no report, no rules file, no sheet, no cleanup proposal; a stack without a sheet is reported in one line. A subagent can call it with nobody to answer.
 
 ## Principles
@@ -84,7 +84,7 @@ Stacks: <stack> <version>. Sheets used: <list>. Scope: <whole repository | sampl
 <list, without severity>
 ```
 
-If an older `docs/practices-audit-*.md` report exists, read it and fill in the "Evolution" section: a gap already present is "still present", a gap that disappeared is "fixed", the others are "new". For each "fixed" gap whose practice has a line in `.claude/rules/`, propose to delete that line (and the file once it is empty): the rule only existed so that Claude would not copy the old pattern, and it now costs context for nothing.
+If an older `docs/practices-audit-*.md` report exists, read it and fill in the "Evolution" section: a gap already present is "still present", a gap that disappeared is "fixed", the others are "new". For each "fixed" gap whose practice has a line in the `<stack>.md` or `general.md` files the audit wrote (never a `practices-*.md` file or a team rule), propose to delete that line (and the file once it is empty): the rule only existed so that Claude would not copy the old pattern, and it now costs context for nothing.
 
 Then present a summary: the number of gaps per severity and the three most urgent.
 

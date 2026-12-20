@@ -47,7 +47,7 @@ Les équipes d'Anthropic décrivent les mêmes habitudes : planifier d'abord (pa
 | Conception | tu conçois dans une session à part, avec le workflow de ton choix ; la règle temporaire est dans son contexte |
 | Après la conception | tu relances `/configure-project` : les décisions vont dans `## Decisions` de `CLAUDE.md`, les règles de pratiques sont posées sur les dossiers prévus |
 | Développement | les règles `practices-*` se chargent quand un agent touche les fichiers concernés |
-| Relecture | le relecteur de chaque tâche, ou toi à la fin d'une fonctionnalité, lance `/superdev-kit:audit-practices diff` : relecture des seuls changements contre les fiches, avec preuves, sans rien écrire |
+| Relecture | le relecteur de chaque tâche, ou toi à la fin d'une fonctionnalité, lance `/superdev-kit:audit-practices diff <commit de départ de la tâche>` (sur la branche principale, le défaut ne verrait aucun changement) : relecture des seuls changements contre les fiches, avec preuves, sans rien écrire |
 
 ## Les habitudes qui paient
 

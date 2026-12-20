@@ -402,7 +402,7 @@ describe("practice rules", () => {
 
   it("stamps each source sheet and updates only on a changed date", () => {
     assert.match(text, /<!-- superdev-kit: /);
-    assert.match(text, /only if a `last_verified` date differs/);
+    assert.match(text, /when a `last_verified` date differs/);
   });
 
   it("adds a temporary architecture rule on a new project", () => {
@@ -453,5 +453,42 @@ describe("audit diff mode", () => {
   it("diff mode writes nothing", () => {
     assert.match(audit, /In diff mode, write nothing and ask nothing/);
     assert.match(audit, /a stack without a sheet is reported in one line/);
+  });
+});
+
+describe("final review fixes", () => {
+  const cp = read("skills/configure-project/SKILL.md");
+  const audit = read("skills/audit-practices/SKILL.md");
+
+  it("treats the temporary rule as its own trigger, before the new/existing split", () => {
+    assert.match(
+      cp,
+      /If `\.claude\/rules\/practices-architecture\.md` exists \(earlier run\), whatever the project's state/,
+    );
+  });
+
+  it("skips the practice rules on the first run of a new project", () => {
+    assert.match(cp, /On a new project without a design document, skip this point/);
+  });
+
+  it("regenerates when the sheets, the dates or the paths changed", () => {
+    assert.match(cp, /when the set of source sheets differs/);
+    assert.match(cp, /when the `paths:` no longer match the folders/);
+    assert.match(cp, /except `practices-architecture.md`/);
+  });
+
+  it("recognizes a kit file by its stamp, not by its name", () => {
+    assert.match(cp, /A kit file is one whose first line is the `<!-- superdev-kit: /);
+    assert.match(cp, /report the name clash/);
+  });
+
+  it("never proposes to delete lines of practices-* or team rules", () => {
+    assert.match(audit, /never a `practices-\*\.md` file or a team rule/);
+  });
+
+  it("does not report 'no gap' on an empty diff", () => {
+    assert.match(audit, /say "no changes since <ref>", not "no gap"/);
+    assert.match(audit, /On the main branch, pass the base commit of the task/);
+    assert.match(read("docs/guide/05-workflow.md"), /commit de départ de la tâche/);
   });
 });
