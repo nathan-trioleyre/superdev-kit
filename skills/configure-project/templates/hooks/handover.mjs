@@ -8,7 +8,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const note = resolve(process.env.CLAUDE_PROJECT_DIR || ".", ".claude", "handover.md");
+const dir = process.env.CLAUDE_PROJECT_DIR;
+const root = resolve(dir === undefined || dir === "" ? "." : dir);
+const note = resolve(root, ".claude", "handover.md");
 if (existsSync(note)) {
   const text = readFileSync(note, "utf8").trim();
   process.stdout.write(`Handover note (.claude/handover.md):\n\n${text}\n`);

@@ -9,22 +9,25 @@
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 
-const command = process.argv.slice(2);
-if (command.length === 0) {
+const [program, ...args] = process.argv.slice(2);
+if (program === undefined) {
   process.stderr.write("verify: verification command missing\n");
   process.exit(0);
 }
-const root = resolve(process.env.CLAUDE_PROJECT_DIR || ".");
+
+const dir = process.env.CLAUDE_PROJECT_DIR;
+const root = resolve(dir === undefined || dir === "" ? "." : dir);
 // On Windows, npx and friends are .cmd files: they need a shell, so every part is quoted.
 const windows = process.platform === "win32";
+/** @param {string} part */
 const quote = (part) => (windows ? `"${part}"` : part);
-const result = spawnSync(quote(command[0]), command.slice(1).map(quote), {
+const result = spawnSync(quote(program), args.map(quote), {
   cwd: root,
   stdio: ["ignore", process.stderr, process.stderr],
   shell: windows,
 });
-if (result.error) {
-  process.stderr.write(`verify: command not found: ${command[0]}\n`);
+if (result.error !== undefined) {
+  process.stderr.write(`verify: command not found: ${program}\n`);
   process.exit(0);
 }
 if (result.status !== 0) {
