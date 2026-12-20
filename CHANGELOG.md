@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 2.6.0 : 2026-12-20
+
+### Ajouté
+- Fiche de pratiques `svelte` (Svelte 5 : runes, snippets, `sv`, `eslint-plugin-svelte`, `svelte-check`, Vitest), venue du projet flemmargement et vérifiée contre ses sources ; détectée par `svelte` dans `package.json`.
+
 ## 2.5.0 : 2026-12-20
 
 ### Ajouté

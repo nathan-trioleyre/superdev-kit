@@ -1,6 +1,6 @@
 # superdev-kit
 
-Un plugin Claude Code qui prépare n'importe quel projet pour travailler avec Claude (Python, C#, Angular, TypeScript, Next.js, Docker, Rust, Java/Spring, Go, PHP, React/Vite, Vue, CI GitHub Actions et GitLab, et toute autre stack), qui mesure l'écart d'un projet aux bonnes pratiques officielles de sa stack, et qui explique la méthode dans un guide en français.
+Un plugin Claude Code qui prépare n'importe quel projet pour travailler avec Claude (Python, C#, Angular, TypeScript, Next.js, Docker, Rust, Java/Spring, Go, PHP, React/Vite, Vue, Svelte, CI GitHub Actions et GitLab, et toute autre stack), qui mesure l'écart d'un projet aux bonnes pratiques officielles de sa stack, et qui explique la méthode dans un guide en français.
 
 ## Ce qu'il fait
 

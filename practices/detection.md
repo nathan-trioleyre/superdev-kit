@@ -10,6 +10,7 @@ Reference table for `/configure-project` and `/audit-practices`: which project f
 | `package.json` with `next` | `nextjs` (+ `versions/<major>.md`) |
 | `package.json` with `react` and `vite` (without `next`) | `react-vite` |
 | `package.json` with `vue` | `vue` |
+| `package.json` with `svelte` | `svelte` |
 | `*.csproj`, `*.sln`, `*.slnx` | `csharp-dotnet` |
 | `pom.xml`, `build.gradle`, `build.gradle.kts` with Spring | `java-spring` |
 | `go.mod` | `go` |
