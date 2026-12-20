@@ -99,7 +99,6 @@ class TestEditeurEtCI(unittest.TestCase):
 
 class TestModelesCites(unittest.TestCase):
     def test_chaque_modele_cite_par_un_skill_existe(self):
-        import re
 
         for skill in sorted((RACINE / "skills").glob("*/SKILL.md")):
             texte = skill.read_text(encoding="utf-8")

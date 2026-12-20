@@ -24,7 +24,7 @@ derniere_verification: 2026-12-20
 - [outil] Éviter les pipelines en double (branche et merge request) avec `workflow:rules` et `$CI_OPEN_MERGE_REQUESTS`.
 - [outil] Lancer un job hors de l'ordre des stages, dès que ses dépendances sont prêtes : `needs`.
 - [outil] `interruptible: true` sur les jobs qu'on peut annuler sans risque, avec le réglage « Auto-cancel redundant pipelines » du projet : un job est annulé si un pipeline démarre sur la même référence pour un nouveau commit.
-- [outil] Clé de cache calculée sur le contenu du fichier de verrouillage : `cache:key:files` (10 fichiers au plus).
+- [outil] Clé de cache calculée sur le contenu du fichier de verrouillage : `cache:key:files` ; s'en tenir aux fichiers de verrouillage, car le plafond de 10 fichiers dépend du feature flag `increase_ci_cache_key_files_limit`, désactivé par défaut.
 - [outil] Borner la durée de conservation des artefacts : `artifacts:expire_in`.
 - [jugement] Placer les contrôles qui échouent vite (syntaxe, lint) dans un premier stage.
 - [outil] Ne lancer un job que si ses fichiers ont changé : `rules:changes`.
