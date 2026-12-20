@@ -1,5 +1,6 @@
 """Contrats des skills et du guide : des phrases clés qu'un changement ne doit pas faire disparaître."""
 
+import re
 import unittest
 from pathlib import Path
 
@@ -105,6 +106,28 @@ class TestModelesCites(unittest.TestCase):
             for nom in re.findall(r"\$\{CLAUDE_SKILL_DIR\}/modeles/([^`\s]+)", texte):
                 with self.subTest(skill=skill.parent.name, modele=nom):
                     self.assertTrue((skill.parent / "modeles" / nom).is_file())
+
+
+class TestCIDuKit(unittest.TestCase):
+    WORKFLOW = RACINE / ".github" / "workflows" / "verifier.yml"
+
+    def test_les_actions_sont_epinglees_par_sha(self):
+        uses = re.findall(r"uses:\s*(\S+)", self.WORKFLOW.read_text(encoding="utf-8"))
+        self.assertTrue(uses)
+        for action in uses:
+            if action.startswith("docker://"):
+                self.assertRegex(action, r"@sha256:[0-9a-f]{64}$")
+            else:
+                self.assertRegex(action, r"@[0-9a-f]{40}$")
+
+    def test_dependabot_surveille_les_actions(self):
+        dependabot = RACINE / ".github" / "dependabot.yml"
+        self.assertTrue(dependabot.is_file())
+        self.assertRegex(dependabot.read_text(encoding="utf-8"),
+                         r'package-ecosystem:\s*"?github-actions"?')
+
+    def test_actionlint_verifie_les_workflows(self):
+        self.assertIn("actionlint", self.WORKFLOW.read_text(encoding="utf-8"))
 
 
 class TestAuditPratiques(unittest.TestCase):
