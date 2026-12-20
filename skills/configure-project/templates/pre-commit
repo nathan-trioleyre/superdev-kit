@@ -1,18 +1,19 @@
 #!/bin/sh
 # superdev-kit pre-commit hook: fast checks on staged files, cross-platform (Linux, macOS, Git Bash on Windows).
 # Each staged file is checked from the nearest folder that holds its manifest, so monorepos work.
+# A failing check blocks the commit; a missing tool only skips its own check.
+# File lists are newline-separated, so paths with spaces work (paths with newlines do not).
 set -e
 
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 
-staged=$(git diff --cached --name-only --diff-filter=ACMR || true)
+staged=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR || true)
 [ -z "$staged" ] && exit 0
 
 # Tools read the working tree, not the index: warn when a staged file has other unstaged changes.
-partial=$(git diff --name-only || true)
-for f in $partial; do
-  if printf '%s\n' "$staged" | grep -qxF "$f"; then
+git -c core.quotePath=false diff --name-only | while IFS= read -r f; do
+  if printf '%s\n' "$staged" | grep -qxF -- "$f"; then
     printf 'pre-commit: %s is partially staged, the check covers the whole file.\n' "$f" >&2
   fi
 done
@@ -45,7 +46,7 @@ nearest_dir() {
 
 # Files of one extension group, grouped by project folder, one tool run per folder.
 # run_in_projects <extensions regex> <markers (space separated)> <command...>; files are appended
-# to the command, with paths relative to the project folder.
+# to the command, with paths relative to the project folder. A failing command fails the hook.
 run_in_projects() {
   pattern=$1
   markers=$2
@@ -53,45 +54,57 @@ run_in_projects() {
   files=$(printf '%s\n' "$staged" | grep -E "$pattern" || true)
   [ -z "$files" ] && return 0
   # shellcheck disable=SC2086
-  dirs=$(for f in $files; do nearest_dir "$f" $markers; done | sort -u)
-  for d in $dirs; do
+  dirs=$(printf '%s\n' "$files" | while IFS= read -r f; do nearest_dir "$f" $markers; done | sort -u)
+  [ -z "$dirs" ] && return 0
+  printf '%s\n' "$dirs" | while IFS= read -r d; do
     [ -z "$d" ] && continue
-    rel=$(for f in $files; do
+    printf '%s\n' "$files" | while IFS= read -r f; do
       # shellcheck disable=SC2086
       [ "$(nearest_dir "$f" $markers)" = "$d" ] || continue
       if [ "$d" = "." ]; then printf '%s\n' "$f"; else printf '%s\n' "${f#"$d"/}"; fi
-    done)
-    (cd "$d" && printf '%s\n' "$rel" | tr '\n' '\0' | xargs -0 "$@")
+    done | (cd "$d" && tr '\n' '\0' | xargs -0 "$@")
   done
 }
 
-py_check() {
-  if command -v ruff >/dev/null 2>&1; then
-    run_in_projects '\.py$' "pyproject.toml ruff.toml .ruff.toml" ruff check
-    run_in_projects '\.py$' "pyproject.toml ruff.toml .ruff.toml" ruff format --check
-  elif command -v uv >/dev/null 2>&1; then
-    run_in_projects '\.py$' "pyproject.toml ruff.toml .ruff.toml" uv run ruff check
-    run_in_projects '\.py$' "pyproject.toml ruff.toml .ruff.toml" uv run ruff format --check
+# Python: the project's ruff first (uv environment, then .venv), the global one last.
+# shellcheck disable=SC2016
+run_in_projects '\.py$' "pyproject.toml ruff.toml .ruff.toml" sh -c '
+  if [ -f uv.lock ] && command -v uv >/dev/null 2>&1 && uv run --no-sync ruff --version >/dev/null 2>&1; then
+    ruff="uv run --no-sync ruff"
+  elif [ -x .venv/bin/ruff ]; then ruff=./.venv/bin/ruff
+  elif [ -x .venv/Scripts/ruff.exe ]; then ruff=./.venv/Scripts/ruff.exe
+  elif command -v ruff >/dev/null 2>&1; then ruff=ruff
+  else exit 0
   fi
-}
-py_check
+  status=0
+  $ruff check "$@" || status=1
+  $ruff format --check "$@" || status=1
+  exit $status' sh
 
-js_check() {
-  # The local binaries are looked up from each project folder.
-  run_in_projects '\.(ts|tsx|js|jsx|mjs|cjs|vue)$' "package.json" sh -c '
-    [ -x ./node_modules/.bin/eslint ] && ./node_modules/.bin/eslint "$@"
-    [ -x ./node_modules/.bin/prettier ] && ./node_modules/.bin/prettier --check "$@"
-    true' sh
-}
-js_check
+# JavaScript and TypeScript: the local binaries of each project folder.
+# shellcheck disable=SC2016
+run_in_projects '\.(ts|tsx|js|jsx|mjs|cjs|vue)$' "package.json" sh -c '
+  status=0
+  if [ -x ./node_modules/.bin/eslint ]; then ./node_modules/.bin/eslint "$@" || status=1; fi
+  if [ -x ./node_modules/.bin/prettier ]; then ./node_modules/.bin/prettier --check "$@" || status=1; fi
+  exit $status' sh
 
-if command -v cargo >/dev/null 2>&1; then
-  # rustfmt checks the listed files only (and the modules they declare).
-  run_in_projects '\.rs$' "Cargo.toml" sh -c 'rustfmt --check --edition 2021 "$@"' sh
+if command -v rustfmt >/dev/null 2>&1; then
+  # rustfmt checks the listed files only (and the modules they declare), with the crate edition:
+  # the crate Cargo.toml, else the workspace one at the root, else 2015 (Cargo's default).
+  # shellcheck disable=SC2016
+  run_in_projects '\.rs$' "Cargo.toml" sh -c '
+    edition_of() {
+      sed -n "s/^[[:space:]]*edition[[:space:]]*=[[:space:]]*\"\([0-9]\{4\}\)\".*/\1/p" "$1" 2>/dev/null | head -n 1
+    }
+    edition=$(edition_of Cargo.toml)
+    [ -n "$edition" ] || edition=$(edition_of "$(git rev-parse --show-toplevel)/Cargo.toml")
+    rustfmt --check --edition "${edition:-2015}" "$@"' sh
 fi
 
-if command -v gofmt >/dev/null 2>&1; then
-  unformatted=$(printf '%s\n' "$staged" | grep -E '\.go$' | tr '\n' '\0' | xargs -0 gofmt -l 2>/dev/null || true)
+go_files=$(printf '%s\n' "$staged" | grep -E '\.go$' || true)
+if [ -n "$go_files" ] && command -v gofmt >/dev/null 2>&1; then
+  unformatted=$(printf '%s\n' "$go_files" | tr '\n' '\0' | xargs -0 gofmt -l 2>/dev/null || true)
   if [ -n "$unformatted" ]; then
     printf 'gofmt required on:\n%s\n' "$unformatted" >&2
     exit 1
