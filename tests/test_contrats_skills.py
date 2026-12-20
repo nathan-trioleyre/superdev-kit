@@ -68,6 +68,45 @@ class TestAucunRenvoiAuxPresets(unittest.TestCase):
                 self.assertNotIn("preset", texte)
 
 
+class TestFichesCI(unittest.TestCase):
+    def test_la_fiche_github_actions_existe(self):
+        self.assertTrue((RACINE / "pratiques" / "github-actions" / "pratiques.md").is_file())
+
+    def test_la_fiche_gitlab_ci_existe(self):
+        self.assertTrue((RACINE / "pratiques" / "gitlab-ci" / "pratiques.md").is_file())
+
+
+class TestEditeurEtCI(unittest.TestCase):
+    configurer = (RACINE / "skills" / "configurer-projet" / "SKILL.md").read_text(encoding="utf-8")
+    audit = (RACINE / "skills" / "audit-pratiques" / "SKILL.md").read_text(encoding="utf-8")
+
+    def test_configurer_projet_traite_chaque_editeur(self):
+        for attendu in (".vscode/settings.json", ".vscode/extensions.json", "Visual Studio", ".idea/", "JetBrains"):
+            with self.subTest(attendu=attendu):
+                self.assertIn(attendu, self.configurer)
+
+    def test_configurer_projet_compare_la_ci_a_verifier(self):
+        for attendu in (".gitlab-ci.yml", ".github/workflows", "même commande « vérifier »"):
+            with self.subTest(attendu=attendu):
+                self.assertIn(attendu, self.configurer)
+
+    def test_audit_charge_les_fiches_de_ci(self):
+        for attendu in ("github-actions", "gitlab-ci"):
+            with self.subTest(attendu=attendu):
+                self.assertIn(attendu, self.audit)
+
+
+class TestModelesCites(unittest.TestCase):
+    def test_chaque_modele_cite_par_un_skill_existe(self):
+        import re
+
+        for skill in sorted((RACINE / "skills").glob("*/SKILL.md")):
+            texte = skill.read_text(encoding="utf-8")
+            for nom in re.findall(r"\$\{CLAUDE_SKILL_DIR\}/modeles/([^`\s]+)", texte):
+                with self.subTest(skill=skill.parent.name, modele=nom):
+                    self.assertTrue((skill.parent / "modeles" / nom).is_file())
+
+
 class TestAuditPratiques(unittest.TestCase):
     def setUp(self):
         self.texte = lire("skills/audit-pratiques/SKILL.md")

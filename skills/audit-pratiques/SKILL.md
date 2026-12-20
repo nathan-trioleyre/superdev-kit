@@ -19,6 +19,7 @@ Tu compares le code du projet aux fiches de pratiques du kit, tu rends un rappor
 2. Une fiche dont `derniere_verification` a plus de 90 jours est **ancienne** : le signaler et proposer `/actualiser-pratiques`, puis continuer.
 3. Choisir parmi `${CLAUDE_SKILL_DIR}/../../pratiques/general/*.md` les fiches pertinentes, en disant lesquelles et pourquoi : `securite` et `tests` toujours ; `solid` pour du code structuré en classes ou modules ; `base-de-donnees` si le projet accède à une base ; `api` s'il expose ou consomme une API HTTP.
 4. **Stack sans fiche** : chercher les bonnes pratiques dans la documentation officielle (WebSearch, WebFetch) pour ce projet, écrire une fiche au format du kit (frontmatter `stack`, `sources`, `derniere_verification`, section « Choix par défaut (projet neuf) » de 3 à 5 puces, section « Pratiques » de 20 puces au plus étiquetées `[outil]` ou `[jugement]`, sources officielles uniquement), la montrer, puis l'enregistrer après accord selon la règle ci-dessous.
+5. **CI** : lire `${CLAUDE_SKILL_DIR}/../../pratiques/github-actions/pratiques.md` si `.github/workflows/` existe, et `${CLAUDE_SKILL_DIR}/../../pratiques/gitlab-ci/pratiques.md` si `.gitlab-ci.yml` existe (les deux si les deux existent).
 
 ### Règle d'écriture dans le kit
 
@@ -30,6 +31,7 @@ Pour chaque pratique des fiches chargées :
 
 - **`[outil]`** : regarder si la règle du linter est active dans la configuration du projet, puis si le code la respecte. Lancer le linter du projet seulement s'il existe et si sa commande est déjà autorisée ; sinon chercher dans le code.
 - **`[jugement]`** : chercher les contre-exemples (Grep), puis lire un échantillon représentatif de fichiers. Ne lis pas tout le dépôt.
+- **Éditeur et CI** : l'éditeur du projet (`.vscode/`, `.idea/`, `*.sln`) applique-t-il les règles de l'outil du projet, sans contrôleur concurrent (par exemple le contrôle de types de Pylance à côté de mypy) ? La CI lance-t-elle la même commande « vérifier » qu'en local ? Un écart est classé Important.
 - Sur un gros dépôt, déléguer la recherche des occurrences à un sous-agent d'exploration en lecture seule, et dire que l'audit porte sur un échantillon.
 
 Noter pour chaque écart : les preuves (`fichier:ligne`), le nombre d'occurrences, la source (l'URL de la fiche), l'effort de correction (S, M ou L) et la gravité :

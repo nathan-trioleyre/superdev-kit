@@ -1,12 +1,12 @@
 # superdev-kit
 
-Un plugin Claude Code qui prépare n'importe quel projet pour travailler avec Claude (Python, C#, Angular, TypeScript, Next.js, Docker, Rust, Java/Spring, Go, PHP, React/Vite, Vue, et toute autre stack), qui mesure l'écart d'un projet aux bonnes pratiques officielles de sa stack, et qui explique la méthode dans un guide en français.
+Un plugin Claude Code qui prépare n'importe quel projet pour travailler avec Claude (Python, C#, Angular, TypeScript, Next.js, Docker, Rust, Java/Spring, Go, PHP, React/Vite, Vue, CI GitHub Actions et GitLab, et toute autre stack), qui mesure l'écart d'un projet aux bonnes pratiques officielles de sa stack, et qui explique la méthode dans un guide en français.
 
 ## Ce qu'il fait
 
 | Skill | Rôle |
 |---|---|
-| `/superdev-kit:configurer-projet` | lit le projet, pose quatre questions au plus, écrit un `CLAUDE.md` court et le contexte métier, pose les permissions et hooks de base, propose le linter de la stack |
+| `/superdev-kit:configurer-projet` | lit le projet, pose quatre questions au plus, écrit un `CLAUDE.md` court et le contexte métier, pose les permissions et hooks de base, propose le linter de la stack, aligne l'éditeur et la CI sur ses règles |
 | `/superdev-kit:audit-pratiques` | compare le projet à la bibliothèque de pratiques (stack, version, principes généraux) et écrit un rapport d'écarts priorisé, avec preuves |
 | `/superdev-kit:actualiser-pratiques` | relit les sources officielles pour rafraîchir ou créer une fiche de pratiques |
 | `/superdev-kit:apprendre` | remonte dans le kit une leçon durable apprise sur un projet |

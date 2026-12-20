@@ -23,12 +23,12 @@ Tu configures le projet courant, ou celui dont le chemin est donné dans `$ARGUM
 1. Lire la racine, les manifestes (`pyproject.toml`, `package.json`, `*.csproj`, `go.mod`, `Cargo.toml`, `composer.json`, `pom.xml`…), la CI (`.github/workflows`, `.gitlab-ci.yml`), le README et le `Makefile` s'il existe.
 2. Lister **toutes** les stacks (un monorepo en a plusieurs) et leur version majeure, lue dans le manifeste.
 3. Noter les **vraies commandes** : installer, lancer, tester, linter, formater, construire, et la commande unique « vérifier » (lint, types, tests). Elles priment sur toute valeur par défaut.
-4. Inventorier l'existant : `CLAUDE.md`, `.claude/` (settings, hooks, agents, règles), linter et formateur configurés, `.editorconfig`, hooks git, gestionnaire de paquets (lockfile).
+4. Inventorier l'existant : `CLAUDE.md`, `.claude/` (settings, hooks, agents, règles), linter et formateur configurés, `.editorconfig`, hooks git, gestionnaire de paquets (lockfile), éditeurs utilisés (`.vscode/`, `.idea/`, `*.sln` avec `.vs/`) et ce que lance la CI.
 5. Pour chaque stack, lire la fiche `${CLAUDE_SKILL_DIR}/../../pratiques/<stack>/pratiques.md`. Elle ne sert ici qu'à deux choses : la section « Choix par défaut (projet neuf) », si le projet est vide ou n'a pas encore d'outillage, et le linter et le formateur par défaut. Ne recopie pas ses pratiques dans `CLAUDE.md`. Une stack sans fiche : le dire, continuer avec les commandes lues dans le projet, et proposer `/audit-pratiques` à la fin.
 
 ## Étape 2 : interview
 
-Au plus **4 questions**, une à la fois. Chacune est pré-remplie avec ce que tu as lu ; l'utilisateur confirme, corrige ou saute. Ne pose aucune question dont le code donne la réponse.
+Au plus **4 questions**, une à la fois. Chacune est pré-remplie avec ce que tu as lu ; l'utilisateur confirme, corrige ou saute. Ne pose aucune question dont le code donne la réponse. Si aucun éditeur n'est détecté, une des questions demande lesquels l'équipe utilise (plusieurs possibles).
 
 Sujets possibles : le but du projet et ses utilisateurs ; les règles métier à ne jamais enfreindre ; les contraintes (données sensibles, intégrations, déploiement) ; le vocabulaire que Claude pourrait mal comprendre. Une bibliothèque n'a pas de question de déploiement ; un domaine réglementé (santé, finance, données personnelles) appelle une question de conformité.
 
@@ -65,11 +65,17 @@ Un hook s'exécute dans le répertoire courant, qui change si Claude entre dans 
   "SessionStart": [{"hooks": [{"type": "command", "command": "test -f \"$CLAUDE_PROJECT_DIR/.claude/passation.md\" && echo 'Note de passation disponible : .claude/passation.md' || true"}]}]
   ```
 
-## Étape 4 : linter, formateur et options
+## Étape 4 : linter, formateur, éditeur, CI et options
 
 1. Si le projet n'a **aucun** linter ni formateur : proposer ceux de la section « Choix par défaut » de la fiche de la stack. Après accord, écrire leur configuration à l'emplacement habituel à partir des puces `[outil]` de la fiche et de la documentation officielle de l'outil, adaptée aux dossiers et à la version du projet. Lister ensuite les paquets à installer avec la commande du gestionnaire (`uv add --dev ruff mypy`) et attendre l'accord avant d'installer. Sans accord, ne rien écrire ni installer : le noter en une ligne et renvoyer au générateur ou à la documentation de la stack.
 2. Un outil équivalent déjà configuré (black au lieu de ruff, par exemple) n'est pas remplacé : le noter dans `## Décisions` du `CLAUDE.md`, et ne proposer l'installation que si rien n'est configuré.
-3. **Options**, chacune avec accord :
+3. **Éditeur et CI**, chacun avec accord. Principe : l'éditeur et la CI appliquent les règles de l'outil du projet, c'est-à-dire sa configuration ; on coupe le contrôleur concurrent (par exemple le contrôle de types de Pylance quand mypy est l'outil du projet). Les réglages s'écrivent d'après la documentation officielle de l'éditeur et de l'extension de l'outil. Traiter chaque éditeur détecté ou cité, pas seulement le premier :
+   - **VS Code** : fusionner dans `.vscode/settings.json` (formateur et linter du projet, contrôleur concurrent coupé) et `.vscode/extensions.json` (extensions recommandées), montrer le diff, ne jamais écraser une clé existante sans accord ;
+   - **Visual Studio** : rien à écrire, il lit `.editorconfig` et `Directory.Build.props` ; vérifier que les règles y sont et que `EnforceCodeStyleInBuild` les applique à la compilation ;
+   - **JetBrains** (PyCharm, IntelliJ, Rider…) : donner en quelques lignes les réglages à faire dans l'interface (extension de l'outil, inspections concurrentes désactivées), sans modifier `.idea/` ;
+   - **autre éditeur** : même principe, d'après sa documentation ;
+   - **CI** (`.github/workflows`, `.gitlab-ci.yml`) : elle lance la même commande « vérifier » qu'en local. Signaler un écart (contrôle en plus ou en moins) et proposer la correction d'après la fiche de la plateforme (`github-actions`, `gitlab-ci`). Sans CI, proposer celle de la section « Choix par défaut » de cette fiche, sans la créer sans demande.
+4. **Options**, chacune avec accord :
    - `.editorconfig` si absent : copier `${CLAUDE_SKILL_DIR}/modeles/.editorconfig` ;
    - hook git pre-commit (contrôles rapides et `gitleaks` s'il est installé), seulement s'il n'existe aucun gestionnaire de hooks git (`.husky/`, `.pre-commit-config.yaml`, `lefthook.yml`, `.githooks/`), si `git config core.hooksPath` n'est pas déjà défini et si `.git/hooks/` ne contient aucun hook réel (autre qu'un fichier `*.sample`) : copier `${CLAUDE_SKILL_DIR}/modeles/pre-commit` dans `.githooks/pre-commit`, le rendre exécutable (`chmod +x` et `git update-index --chmod=+x .githooks/pre-commit` pour que le bit exécutable soit conservé depuis Windows), puis lancer `git config core.hooksPath .githooks`.
 
@@ -80,6 +86,7 @@ Un fichier existant n'est jamais écrasé.
 - **`CLAUDE.md`** : comparer section par section avec le modèle (seulement dans le modèle, seulement chez l'utilisateur, différent). Poser les questions de conflit une à la fois, puis proposer une fusion qui conserve le contenu existant. Supprimer du contenu seulement si l'utilisateur le demande.
 - **`.claude/settings.json`** : fusion additive des listes `allow`, `deny` et `hooks`. Sauvegarder l'ancien fichier en `settings.json.bak` avant de modifier, et ne retirer aucune règle existante.
 - **`.claude/context/projet.md`** : même méthode que `CLAUDE.md`.
+- **`.vscode/settings.json`** et **`.vscode/extensions.json`** : fusion additive, clé par clé ; une clé existante qui diffère se règle avec l'utilisateur.
 
 ## Étape 6 : conclure
 
