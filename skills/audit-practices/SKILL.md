@@ -31,7 +31,7 @@ For each practice of the loaded sheets:
 
 - **`[tool]`**: check whether the linter rule is active in the project's configuration, then whether the code complies. Run the project's linter only if it exists and its command is already allowed; otherwise search the code.
 - **`[judgment]`**: look for counter-examples (Grep), then read a representative sample of files. Do not read the whole repository.
-- **Editor and CI**: does the project's editor (`.vscode/`, `.idea/`, `*.sln`) apply the rules of the project's tool, without a competing checker (for example Pylance's type checking next to mypy)? Does the CI run the same "verify" command as locally? A gap is classed Important.
+- **Editor and CI**: does the project's editor (`.vscode/`, `.idea/`, `*.sln` or `*.slnx`) apply the rules of the project's tool, without a competing checker (for example Pylance's type checking next to mypy)? Does the CI run the same "verify" command as locally? A gap is classed Important.
 - On a large repository, delegate the search for occurrences to the `superdev-kit:practices-explorer` agent (read-only, light model; pass it the practices and the folder, at most 3 agents at a time), and say the audit covers a sample.
 
 For each gap note: the evidence (`file:line`), the number of occurrences, the source (the sheet's URL), the effort to fix (S, M or L) and the severity:
@@ -74,7 +74,7 @@ Stacks: <stack> <version>. Sheets used: <list>. Scope: <whole repository | sampl
 <list, without severity>
 ```
 
-If an older `docs/practices-audit-*.md` report exists, read it and fill in the "Evolution" section: a gap already present is "still present", a gap that disappeared is "fixed", the others are "new".
+If an older `docs/practices-audit-*.md` report exists, read it and fill in the "Evolution" section: a gap already present is "still present", a gap that disappeared is "fixed", the others are "new". For each "fixed" gap whose practice has a line in `.claude/rules/`, propose to delete that line (and the file once it is empty): the rule only existed so that Claude would not copy the old pattern, and it now costs context for nothing.
 
 Then present a summary: the number of gaps per severity and the three most urgent.
 

@@ -14,7 +14,13 @@ See `${CLAUDE_SKILL_DIR}/../../docs/kit-writing-rule.md`: it says where to write
 
 ## Step 1: gather the lessons
 
-Read the `## Lessons` section of the project's `CLAUDE.md`, format `- [YYYY-MM-DD] Rule — Cause`, and the repeated corrections the user mentions.
+Read three sources:
+
+1. the `## Lessons` section of the project's `CLAUDE.md`, format `- [YYYY-MM-DD] Rule — Cause`;
+2. Claude Code's **auto memory** of the project, where most corrections end up today: `~/.claude/projects/<project>/memory/`, where `<project>` is the project's absolute path with `:`, `/` and `\` replaced by `-` (`/memory` shows the folder if it is elsewhere). Read its `MEMORY.md` index, then the entries of type `feedback` (corrections and confirmed ways of working) and `project`. If the folder does not exist, skip it;
+3. the repeated corrections the user mentions.
+
+Auto memory is personal: carry over only the rule and its cause, never a name, an email address, a client or any private detail.
 
 ## Step 2: sort
 
