@@ -4,8 +4,10 @@
 Checks the practice sheets, the skills, the plugin manifests and the settings
 template. Standard library only (Python 3.10 or later).
 
-Usage: python tools/check.py [root]   (root = current directory by default)
+Usage: python tools/check.py [--stale] [root]   (root = current directory by default)
 Exit code: 0 if everything is consistent, 1 otherwise.
+Sheets verified more than 90 days ago are only reported as warnings; with --stale, the check
+only looks at their age and fails if there is any (used by the monthly workflow).
 """
 
 from __future__ import annotations
@@ -22,11 +24,13 @@ PLUGIN_NAME = "superdev-kit"
 DESCRIPTION_LIMIT = 1536
 SKILL_LINE_LIMIT = 500
 MAX_PRACTICES = 20
+STALE_DAYS = 90
+DETECTION_FILE = "detection.md"
 MAX_VERSION_PRACTICES = 8
 CHOICES_MIN, CHOICES_MAX = 3, 5
-CHOICES_TITLE = "Choix par défaut (projet neuf)"
-PRACTICES_TITLE = "Pratiques"
-TAGS = ("[outil] ", "[jugement] ")
+CHOICES_TITLE = "Defaults (new project)"
+PRACTICES_TITLE = "Practices"
+TAGS = ("[tool] ", "[judgment] ")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 RULE_IN_BACKTICKS = re.compile(r"`[^`]+`")
@@ -45,9 +49,9 @@ FILES_TO_KEEP_READABLE = (".env.example", "config/.env.example")
 
 
 def _name(path: Path) -> str:
-    """Readable path for messages: starting at pratiques/, skills/ or .claude-plugin/."""
+    """Readable path for messages: starting at practices/, skills/ or .claude-plugin/."""
     parts = path.parts
-    for marker in ("pratiques", "skills", ".claude-plugin"):
+    for marker in ("practices", "skills", ".claude-plugin"):
         if marker in parts:
             return "/".join(parts[parts.index(marker) :])
     return path.name
@@ -107,13 +111,13 @@ def _check_header(
         errors.append(f"{name} : sources doit être une liste non vide d'URL")
     elif not all(isinstance(s, str) and s.startswith("https://") for s in sources):
         errors.append(f"{name} : chaque élément de sources doit être une URL https://")
-    date = data.get("derniere_verification")
+    date = data.get("last_verified")
     try:
         if not isinstance(date, str) or not DATE.match(date):
             raise ValueError(date)
         datetime.date.fromisoformat(date)
     except ValueError:
-        errors.append(f"{name} : derniere_verification doit être une date AAAA-MM-JJ valide")
+        errors.append(f"{name} : last_verified doit être une date AAAA-MM-JJ valide")
     return errors
 
 
@@ -130,10 +134,10 @@ def _check_practices(name: str, body: str, maximum: int) -> list[str]:
     for bullet in bullets:
         tag = next((t for t in TAGS if bullet.startswith(t)), None)
         if tag is None:
-            errors.append(f"{name} : puce sans étiquette [outil] ou [jugement] : « {bullet[:60]} »")
-        elif tag == "[outil] " and not RULE_IN_BACKTICKS.search(bullet):
+            errors.append(f"{name} : puce sans étiquette [tool] ou [judgment] : « {bullet[:60]} »")
+        elif tag == "[tool] " and not RULE_IN_BACKTICKS.search(bullet):
             errors.append(
-                f"{name} : puce [outil] sans règle citée entre backticks : « {bullet[:60]} »"
+                f"{name} : puce [tool] sans règle citée entre backticks : « {bullet[:60]} »"
             )
     return errors
 
@@ -302,17 +306,59 @@ def check_settings_template(path: Path) -> list[str]:
     return errors
 
 
+def stale_sheets(root: Path, today: datetime.date | None = None) -> list[str]:
+    """Sheets whose last_verified is older than STALE_DAYS days."""
+    today = today or datetime.date.today()
+    practices = root / "practices"
+    stale: list[str] = []
+    for sheet in sorted(practices.rglob("*.md")):
+        data, _ = read_frontmatter(sheet.read_text(encoding="utf-8"))
+        date = data.get("last_verified")
+        if not isinstance(date, str) or not DATE.match(date):
+            continue
+        try:
+            age = (today - datetime.date.fromisoformat(date)).days
+        except ValueError:
+            continue
+        if age > STALE_DAYS:
+            stale.append(f"{_name(sheet)} : vérifiée il y a {age} jours (le {date})")
+    return stale
+
+
+def check_detection(root: Path) -> list[str]:
+    """Every sheet named in the detection table must exist."""
+    file = root / "practices" / DETECTION_FILE
+    if not file.is_file():
+        return [f"practices/{DETECTION_FILE} : fichier absent"]
+    errors: list[str] = []
+    for line in file.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not line.startswith("|") or len(cells) != 2:
+            continue
+        for sheet in RULE_IN_BACKTICKS.findall(cells[1]):
+            sheet = sheet.strip("`")
+            if "<" in sheet or "/" in sheet:
+                continue
+            stack = root / "practices" / sheet / "practices.md"
+            general = root / "practices" / "general" / f"{sheet}.md"
+            if not stack.is_file() and not general.is_file():
+                errors.append(f"practices/{DETECTION_FILE} : la fiche « {sheet} » n'existe pas")
+    return errors
+
+
 def check_repo(root: Path) -> list[str]:
     errors = check_manifests(root)
+    if (root / "practices").is_dir():
+        errors += check_detection(root)
 
-    practices = root / "pratiques"
+    practices = root / "practices"
     if practices.is_dir():
         for stack in sorted(p for p in practices.iterdir() if p.is_dir() and p.name != "general"):
-            sheet = stack / "pratiques.md"
+            sheet = stack / "practices.md"
             if sheet.is_file():
                 errors += check_stack_sheet(sheet)
             else:
-                errors.append(f"pratiques/{stack.name}/pratiques.md : fiche absente")
+                errors.append(f"practices/{stack.name}/practices.md : fiche absente")
             for version in sorted((stack / "versions").glob("*.md")):
                 errors += check_version_sheet(version)
         for general in sorted((practices / "general").glob("*.md")):
@@ -323,7 +369,7 @@ def check_repo(root: Path) -> list[str]:
         for folder in sorted(p for p in skills.iterdir() if p.is_dir()):
             errors += check_skill(folder)
 
-    settings = skills / "configurer-projet" / "modeles" / "settings.json"
+    settings = skills / "configure-project" / "templates" / "settings.json"
     if settings.is_file():
         errors += check_settings_template(settings)
     return errors
@@ -331,10 +377,23 @@ def check_repo(root: Path) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     arguments = sys.argv[1:] if argv is None else argv
-    root = Path(arguments[0]) if arguments else Path(".")
+    stale_only = "--stale" in arguments
+    paths = [a for a in arguments if a != "--stale"]
+    root = Path(paths[0]) if paths else Path(".")
+    stale = stale_sheets(root) if (root / "practices").is_dir() else []
+    if stale_only:
+        for line in stale:
+            print(line)
+        if stale:
+            print(f"\n{len(stale)} fiche(s) à relire (plus de {STALE_DAYS} jours).")
+            return 1
+        print("Aucune fiche ancienne.")
+        return 0
     errors = check_repo(root)
     for error in errors:
         print(error)
+    for line in stale:
+        print(f"Avertissement : {line}")
     if errors:
         print(f"\n{len(errors)} erreur(s) de cohérence.")
         return 1

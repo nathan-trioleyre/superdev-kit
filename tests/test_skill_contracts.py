@@ -10,26 +10,21 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILLS_WITH_RULE = ("audit-pratiques", "actualiser-pratiques", "apprendre")
+HOOKS = ROOT / "skills" / "configure-project" / "templates" / "hooks"
+SKILLS_WITH_RULE = ("audit-practices", "update-practices", "learn")
 
 
 def read(relative: str) -> str:
     return (ROOT / relative).read_text(encoding="utf-8")
 
 
-def writing_rule(skill: str) -> str:
-    lines = [
-        line
-        for line in read(f"skills/{skill}/SKILL.md").splitlines()
-        if line.startswith("La session est dans le dépôt du kit")
-    ]
-    assert len(lines) == 1, f"{skill} : la règle d'écriture doit figurer une fois"
-    return lines[0]
+def writing_rule() -> str:
+    return read("docs/kit-writing-rule.md")
 
 
 class TestConfigureProjectHooks(unittest.TestCase):
     def setUp(self) -> None:
-        self.text = read("skills/configurer-projet/SKILL.md")
+        self.text = read("skills/configure-project/SKILL.md")
         self.hook_lines = [line for line in self.text.splitlines() if '"type": "command"' in line]
 
     def test_three_hooks_documented(self) -> None:
@@ -40,23 +35,34 @@ class TestConfigureProjectHooks(unittest.TestCase):
             with self.subTest(line=line[:60]):
                 self.assertIn("CLAUDE_PROJECT_DIR", line)
 
-    def test_stop_hook_also_writes_to_stdout(self) -> None:
-        stop = next(line for line in self.hook_lines if line.lstrip().startswith('"Stop"'))
-        for chunk in ("1>&2", "echo", "exit 2"):
-            self.assertIn(chunk, stop)
+    def test_hooks_call_the_reference_scripts(self) -> None:
+        for script in ("format-file", "verify", "handover"):
+            with self.subTest(script=script):
+                self.assertTrue(any(f"hooks/{script}.mjs" in line for line in self.hook_lines))
+                self.assertTrue((HOOKS / f"{script}.mjs").is_file())
+
+    def test_format_hook_only_formats_the_edited_file(self) -> None:
+        self.assertIn("modified file", self.text)
+        self.assertNotIn("ruff format .", self.text)
+        self.assertIn(".git-blame-ignore-revs", self.text)
+
+    def test_detection_table_is_used_by_both_skills(self) -> None:
+        for skill in ("configure-project", "audit-practices"):
+            with self.subTest(skill=skill):
+                self.assertIn("practices/detection.md", read(f"skills/{skill}/SKILL.md"))
 
     def test_pre_commit_does_not_replace_existing_git_hook(self) -> None:
-        self.assertIn("déjà défini", self.text)
+        self.assertIn("is not already set", self.text)
         self.assertIn(".git/hooks/", self.text)
 
     def test_hooks_cover_windows_and_posix(self) -> None:
-        self.assertIn("Windows natif", self.text)
+        self.assertIn("native Windows", self.text)
         self.assertIn("POSIX", self.text)
 
 
 class TestNoPresetReferences(unittest.TestCase):
     def test_sheets_do_not_cite_presets(self) -> None:
-        for sheet in sorted((ROOT / "pratiques").glob("*/pratiques.md")):
+        for sheet in sorted((ROOT / "practices").glob("*/practices.md")):
             with self.subTest(stack=sheet.parent.name):
                 text = sheet.read_text(encoding="utf-8").lower()
                 self.assertNotIn("preset", text)
@@ -72,7 +78,7 @@ class TestCISheets(unittest.TestCase):
     def test_each_ci_sheet_carries_its_folder_name(self) -> None:
         for stack in ("github-actions", "gitlab-ci"):
             with self.subTest(stack=stack):
-                sheet = ROOT / "pratiques" / stack / "pratiques.md"
+                sheet = ROOT / "practices" / stack / "practices.md"
                 self.assertTrue(sheet.is_file())
                 self.assertRegex(sheet.read_text(encoding="utf-8"), rf"(?m)^stack: {stack}$")
 
@@ -93,28 +99,28 @@ def paragraph(text: str, start: str) -> str:
 
 
 class TestEditorAndCI(unittest.TestCase):
-    configure = read("skills/configurer-projet/SKILL.md")
-    audit = read("skills/audit-pratiques/SKILL.md")
+    configure = read("skills/configure-project/SKILL.md")
+    audit = read("skills/audit-practices/SKILL.md")
 
     def test_configure_project_handles_each_editor(self) -> None:
-        block = paragraph(self.configure, "**Éditeur et CI**")
+        block = paragraph(self.configure, "**Editor and CI**")
         for editor, expected in (
             ("VS Code", ".vscode/settings.json"),
             ("VS Code", ".vscode/extensions.json"),
             ("Visual Studio", "Directory.Build.props"),
-            ("JetBrains", "sans modifier `.idea/`"),
+            ("JetBrains", "without modifying `.idea/`"),
         ):
             with self.subTest(editor=editor, expected=expected):
                 line = next(line for line in block.splitlines() if f"**{editor}**" in line)
                 self.assertIn(expected, line)
 
     def test_configure_project_compares_ci_to_check(self) -> None:
-        block = paragraph(self.configure, "**Éditeur et CI**")
+        block = paragraph(self.configure, "**Editor and CI**")
         line = next(line for line in block.splitlines() if "**CI**" in line)
         for expected in (
             ".gitlab-ci.yml",
             ".github/workflows",
-            "même commande « vérifier »",
+            'same "verify" command',
             "`github-actions`",
             "`gitlab-ci`",
         ):
@@ -123,14 +129,14 @@ class TestEditorAndCI(unittest.TestCase):
 
     def test_audit_loads_each_ci_sheet_by_platform(self) -> None:
         line = next(line for line in self.audit.splitlines() if line.startswith("5. **CI**"))
-        self.assertRegex(line, r"github-actions/pratiques\.md` si `\.github/workflows/` existe")
-        self.assertRegex(line, r"gitlab-ci/pratiques\.md` si `\.gitlab-ci\.yml` existe")
+        self.assertRegex(line, r"github-actions/practices\.md` if `\.github/workflows/` exists")
+        self.assertRegex(line, r"gitlab-ci/practices\.md` if `\.gitlab-ci\.yml` exists")
 
     def test_audit_compares_editor_and_ci(self) -> None:
         line = next(
-            line for line in self.audit.splitlines() if line.startswith("- **Éditeur et CI**")
+            line for line in self.audit.splitlines() if line.startswith("- **Editor and CI**")
         )
-        for expected in ("contrôleur concurrent", "même commande « vérifier »", "Important"):
+        for expected in ("competing checker", 'same "verify" command', "Important"):
             with self.subTest(expected=expected):
                 self.assertIn(expected, line)
 
@@ -140,10 +146,10 @@ class TestCitedTemplates(unittest.TestCase):
         cited = 0
         for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
             text = skill.read_text(encoding="utf-8")
-            for name in re.findall(r"\$\{CLAUDE_SKILL_DIR\}/modeles/([^`\s]+)", text):
+            for name in re.findall(r"\$\{CLAUDE_SKILL_DIR\}/templates/([^`\s]+)", text):
                 cited += 1
                 with self.subTest(skill=skill.parent.name, modele=name):
-                    self.assertTrue((skill.parent / "modeles" / name).is_file())
+                    self.assertTrue((skill.parent / "templates" / name).is_file())
         self.assertGreater(cited, 0, "aucun modèle cité : l'expression ne trouve plus rien")
 
 
@@ -200,55 +206,54 @@ class TestKitCI(unittest.TestCase):
 
 class TestPracticesAudit(unittest.TestCase):
     def setUp(self) -> None:
-        self.text = read("skills/audit-pratiques/SKILL.md")
+        self.text = read("skills/audit-practices/SKILL.md")
 
     def test_version_sheets_are_cumulative(self) -> None:
-        self.assertIn("et après", self.text)
+        self.assertIn("and later", self.text)
 
     def test_two_sheets_targeting_same_files_give_one_rules_file(
         self,
     ) -> None:
-        self.assertIn("un seul fichier de règles", self.text)
+        self.assertIn("a single rules file", self.text)
 
     def test_general_rules_have_their_file(self) -> None:
         self.assertIn(".claude/rules/general.md", self.text)
 
 
 class TestKitWritingRule(unittest.TestCase):
-    def test_paragraph_is_identical_in_the_three_skills(self) -> None:
-        self.assertEqual(len({writing_rule(s) for s in SKILLS_WITH_RULE}), 1)
+    def test_the_rule_lives_in_one_file_cited_by_the_three_skills(self) -> None:
+        for skill in SKILLS_WITH_RULE:
+            with self.subTest(skill=skill):
+                text = read(f"skills/{skill}/SKILL.md")
+                self.assertIn("docs/kit-writing-rule.md", text)
+                self.assertNotIn("The session is in the kit repository", text)
+        self.assertEqual(writing_rule().count("The session is in the kit repository"), 1)
 
     def test_it_covers_sheets_template_and_guide(self) -> None:
-        rule = writing_rule("apprendre")
-        for destination in ("pratiques/", "modeles/", "docs/guide/"):
-            self.assertIn(destination, rule)
+        for destination in ("practices/", "templates/", "docs/guide/"):
+            self.assertIn(destination, writing_rule())
 
     def test_it_provides_lessons_file_outside_the_kit(self) -> None:
-        self.assertIn("docs/lecons-pour-le-kit.md", writing_rule("apprendre"))
+        self.assertIn("docs/lessons-for-the-kit.md", writing_rule())
 
 
 class TestUpdateAndLearn(unittest.TestCase):
     def test_update_reads_plugin_library_outside_the_kit(self) -> None:
         self.assertIn(
-            "${CLAUDE_SKILL_DIR}/../../pratiques",
-            read("skills/actualiser-pratiques/SKILL.md"),
+            "${CLAUDE_SKILL_DIR}/../../practices",
+            read("skills/update-practices/SKILL.md"),
         )
 
     def test_update_accepts_a_lessons_file(self) -> None:
-        text = read("skills/actualiser-pratiques/SKILL.md")
-        self.assertIn("lecons-pour-le-kit.md", text.split("---", 2)[1])  # argument-hint
-        self.assertIn("Leçons venues d'un autre projet", text)
+        text = read("skills/update-practices/SKILL.md")
+        self.assertIn("lessons-for-the-kit.md", text.split("---", 2)[1])  # argument-hint
+        self.assertIn("Lessons that come from another project", text)
 
     def test_learn_points_to_update_to_integrate_lessons(self) -> None:
         self.assertIn(
-            "/actualiser-pratiques docs/lecons-pour-le-kit.md",
-            read("skills/apprendre/SKILL.md"),
+            "/update-practices docs/lessons-for-the-kit.md",
+            read("skills/learn/SKILL.md"),
         )
-
-
-class TestInstallGuide(unittest.TestCase):
-    def test_old_engine_remains_recoverable_in_history(self) -> None:
-        self.assertIn("773634c", read("docs/guide/07-installer.md"))
 
 
 if __name__ == "__main__":

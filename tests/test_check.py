@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import datetime
 import io
 import json
 import sys
@@ -25,8 +26,8 @@ DEFAULT_CHOICES = [
     "Linter : golangci-lint",
 ]
 PRACTICES = [
-    "[outil] Erreur jamais ignorée : `errcheck`.",
-    "[jugement] Interfaces petites, définies côté consommateur.",
+    "[tool] Erreur jamais ignorée : `errcheck`.",
+    "[judgment] Interfaces petites, définies côté consommateur.",
 ]
 
 
@@ -43,10 +44,10 @@ def sheet(
     lines = ["---", f"{key}: {value}", extra] if extra else ["---", f"{key}: {value}"]
     lines.append("sources:")
     lines += [f"  - {s}" for s in sources]
-    lines += [f"derniere_verification: {date}", "---"]
+    lines += [f"last_verified: {date}", "---"]
     if choices is not None:
-        lines += ["## Choix par défaut (projet neuf)"] + [f"- {c}" for c in choices] + [""]
-    lines += ["## Pratiques"] + [f"- {p}" for p in practices]
+        lines += ["## Defaults (new project)"] + [f"- {c}" for c in choices] + [""]
+    lines += ["## Practices"] + [f"- {p}" for p in practices]
     return "\n".join(lines) + "\n"
 
 
@@ -115,7 +116,7 @@ class TestReadFrontmatter(unittest.TestCase):
 class TestStackSheet(unittest.TestCase):
     def run_check(self, text: str, stack: str = "go") -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
-            path = write(tmp, f"pratiques/{stack}/pratiques.md", text)
+            path = write(tmp, f"practices/{stack}/practices.md", text)
             return check.check_stack_sheet(path)
 
     def test_valid_stack_sheet_has_no_error(self) -> None:
@@ -135,23 +136,23 @@ class TestStackSheet(unittest.TestCase):
 
     def test_stack_sheet_invalid_date(self) -> None:
         errors = self.run_check(sheet(date="2026-13-01"))
-        self.assertTrue(any("derniere_verification" in e for e in errors), errors)
+        self.assertTrue(any("last_verified" in e for e in errors), errors)
 
     def test_stack_sheet_too_many_choices(self) -> None:
-        errors = self.run_check(sheet(choices=[f"Choix {i}" for i in range(6)]))
-        self.assertTrue(any("Choix par défaut" in e for e in errors), errors)
+        errors = self.run_check(sheet(choices=[f"Choice {i}" for i in range(6)]))
+        self.assertTrue(any("Defaults (new project)" in e for e in errors), errors)
 
     def test_stack_sheet_without_choices(self) -> None:
         errors = self.run_check(sheet(choices=None))
-        self.assertTrue(any("Choix par défaut" in e for e in errors), errors)
+        self.assertTrue(any("Defaults (new project)" in e for e in errors), errors)
 
     def test_stack_sheet_21_practices(self) -> None:
-        practices = [f"[jugement] Pratique numéro {i}." for i in range(21)]
+        practices = [f"[judgment] Pratique numéro {i}." for i in range(21)]
         errors = self.run_check(sheet(practices=practices))
-        self.assertTrue(any("Pratiques" in e for e in errors), errors)
+        self.assertTrue(any("Practices" in e for e in errors), errors)
 
     def test_stack_sheet_20_practices_accepted(self) -> None:
-        practices = [f"[jugement] Pratique numéro {i}." for i in range(20)]
+        practices = [f"[judgment] Pratique numéro {i}." for i in range(20)]
         self.assertEqual(self.run_check(sheet(practices=practices)), [])
 
     def test_stack_sheet_untagged_bullet(self) -> None:
@@ -159,14 +160,14 @@ class TestStackSheet(unittest.TestCase):
         self.assertTrue(any("étiquette" in e for e in errors), errors)
 
     def test_stack_sheet_tool_bullet_without_quoted_rule(self) -> None:
-        errors = self.run_check(sheet(practices=["[outil] Une pratique sans règle de linter."]))
+        errors = self.run_check(sheet(practices=["[tool] Une pratique sans règle de linter."]))
         self.assertTrue(any("backticks" in e for e in errors), errors)
 
 
 class TestVersionSheet(unittest.TestCase):
     def run_check(self, text: str, name: str = "21") -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
-            path = write(tmp, f"pratiques/angular/versions/{name}.md", text)
+            path = write(tmp, f"practices/angular/versions/{name}.md", text)
             return check.check_version_sheet(path)
 
     def version(self, extra: str = "version: 21", **kw: Any) -> str:
@@ -176,14 +177,14 @@ class TestVersionSheet(unittest.TestCase):
         self.assertEqual(self.run_check(self.version()), [])
 
     def test_version_sheet_9_practices_rejected(self) -> None:
-        practices = [f"[jugement] Pratique numéro {i}." for i in range(9)]
+        practices = [f"[judgment] Pratique numéro {i}." for i in range(9)]
         errors = self.run_check(self.version(practices=practices))
-        self.assertTrue(any("Pratiques" in e for e in errors), errors)
+        self.assertTrue(any("Practices" in e for e in errors), errors)
 
     def test_version_sheet_with_choices_rejected(self) -> None:
         text = sheet(key="stack", value="angular", extra="version: 21")
         errors = self.run_check(text)
-        self.assertTrue(any("Choix par défaut" in e for e in errors), errors)
+        self.assertTrue(any("Defaults (new project)" in e for e in errors), errors)
 
     def test_version_sheet_version_differs_from_file(self) -> None:
         errors = self.run_check(self.version(extra="version: 22"))
@@ -191,13 +192,13 @@ class TestVersionSheet(unittest.TestCase):
 
 
 class TestGeneralSheet(unittest.TestCase):
-    def run_check(self, text: str, name: str = "securite") -> list[str]:
+    def run_check(self, text: str, name: str = "security") -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
-            path = write(tmp, f"pratiques/general/{name}.md", text)
+            path = write(tmp, f"practices/general/{name}.md", text)
             return check.check_general_sheet(path)
 
     def test_valid_general_sheet_has_no_error(self) -> None:
-        text = sheet(key="theme", value="securite", choices=None)
+        text = sheet(key="theme", value="security", choices=None)
         self.assertEqual(self.run_check(text), [])
 
     def test_general_sheet_theme_differs_from_file(self) -> None:
@@ -310,7 +311,7 @@ class TestSettingsTemplate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = write(
                 tmp,
-                "skills/configurer-projet/modeles/settings.json",
+                "skills/configure-project/templates/settings.json",
                 json.dumps(settings),
             )
             return check.check_settings_template(path)
@@ -358,17 +359,67 @@ class TestMain(unittest.TestCase):
     def test_main_returns_1_on_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             valid_manifests(tmp)
-            write(tmp, "pratiques/go/pratiques.md", sheet(value="rust"))
+            write(tmp, "practices/go/practices.md", sheet(value="rust"))
             self.assertEqual(self.launch(tmp), 1)
 
     def test_repo_aggregates_errors_from_all_families(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             valid_manifests(tmp)
-            write(tmp, "pratiques/go/pratiques.md", sheet(value="rust"))
+            write(tmp, "practices/go/practices.md", sheet(value="rust"))
             write(tmp, "skills/mon-skill/SKILL.md", "pas de frontmatter\n")
             errors = check.check_repo(Path(tmp))
-        self.assertTrue(any(e.startswith("pratiques/go/pratiques.md") for e in errors), errors)
+        self.assertTrue(any(e.startswith("practices/go/practices.md") for e in errors), errors)
         self.assertTrue(any(e.startswith("skills/mon-skill/SKILL.md") for e in errors), errors)
+
+
+class TestStaleAndDetection(unittest.TestCase):
+    TODAY = datetime.date(2027, 1, 1)
+
+    def test_old_sheet_is_reported_and_recent_one_is_not(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            write(tmp, "practices/go/practices.md", sheet(date="2026-09-01"))
+            write(tmp, "practices/rust/practices.md", sheet(value="rust", date="2026-12-20"))
+            stale = check.stale_sheets(Path(tmp), self.TODAY)
+        self.assertEqual(len(stale), 1, stale)
+        self.assertIn("practices/go/practices.md", stale[0])
+
+    def test_ninety_days_exactly_is_not_stale(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            write(tmp, "practices/go/practices.md", sheet(date="2026-10-03"))
+            self.assertEqual(check.stale_sheets(Path(tmp), self.TODAY), [])
+
+    def test_stale_option_fails_only_on_age(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            write(tmp, "practices/go/practices.md", sheet(date="2020-01-01"))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(check.main(["--stale", tmp]), 1)
+
+    def test_a_stale_sheet_is_a_warning_not_an_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            valid_manifests(tmp)
+            write(tmp, "practices/go/practices.md", sheet(date="2020-01-01"))
+            write(tmp, "practices/detection.md", "| a | b |\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = check.main([tmp])
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertIn("Avertissement", out.getvalue())
+
+    def test_detection_table_must_name_existing_sheets(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            write(tmp, "practices/go/practices.md", sheet())
+            write(
+                tmp,
+                "practices/detection.md",
+                "| Repère | Fiches |\n|---|---|\n| `go.mod` | `go` |\n| `x` | `inconnue` |\n",
+            )
+            errors = check.check_detection(Path(tmp))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("inconnue", errors[0])
+
+    def test_real_detection_table_is_consistent(self) -> None:
+        root = Path(__file__).resolve().parent.parent
+        self.assertEqual(check.check_detection(root), [])
 
 
 if __name__ == "__main__":

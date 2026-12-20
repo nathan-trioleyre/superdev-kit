@@ -1,5 +1,5 @@
 # Tool configuration for the kit (no runtime dependency: standard library only).
-# Settings taken from pratiques/python/pratiques.md.
+# Settings taken from practices/python/practices.md.
 
 [tool.ruff]
 target-version = "py310"

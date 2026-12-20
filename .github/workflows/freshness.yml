@@ -1,0 +1,45 @@
+name: Fraîcheur des fiches
+
+on:
+  schedule:
+    - cron: "0 7 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  freshness:
+    name: fiches de plus de 90 jours
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Lister les fiches anciennes
+        id: stale
+        run: |
+          set +e
+          python tools/check.py --stale > stale.txt
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat stale.txt
+      - name: Ouvrir une issue s'il y en a
+        if: steps.stale.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Fiches à relire avec \`/superdev-kit:update-practices\` :"
+            echo
+            echo '```text'
+            cat stale.txt
+            echo '```'
+          } > body.md
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Fiches de pratiques à relire ($(date +%Y-%m-%d))" \
+            --body-file body.md
