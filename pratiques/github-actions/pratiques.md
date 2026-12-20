@@ -1,10 +1,10 @@
 ---
 stack: github-actions
 sources:
-  - https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
+  - https://docs.github.com/en/actions/reference/security/secure-use
   - https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
-  - https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/caching-dependencies-to-speed-up-workflows
-  - https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot
+  - https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
+  - https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/auto-update-actions
   - https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets
   - https://github.com/rhysd/actionlint
   - https://github.com/rhysd/actionlint/blob/main/docs/usage.md
