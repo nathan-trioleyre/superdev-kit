@@ -29,7 +29,7 @@ You configure the current project, or the one whose path is given in `$ARGUMENTS
 
 ## Step 2: interview
 
-At most **4 questions**, one at a time. Each one is pre-filled with what you read; the user confirms, corrects or skips. Ask nothing the code already answers. If no editor is detected, one of the questions asks which ones the team uses (several possible).
+No fixed number of questions: ask a question only if the code does not give the answer and the answer changes a written file (`CLAUDE.md`, the business context, the rules). One at a time, each pre-filled with what you read; the user confirms, corrects or skips. Ask the editor only if none is detected (several possible).
 
 Possible topics: the project's purpose and its users; the business rules never to break; the constraints (sensitive data, integrations, deployment); the vocabulary Claude might misread. A library has no deployment question; a regulated domain (health, finance, personal data) calls for a compliance question.
 

@@ -35,7 +35,7 @@ Ils s'appellent `/superdev-kit:<nom>`.
 
 ## Démarrer un projet
 
-1. Ouvre Claude Code dans le projet et lance `/superdev-kit:configure-project`. Réponds à l'interview (quatre questions au plus), relis l'aperçu, accepte ou corrige.
+1. Ouvre Claude Code dans le projet et lance `/superdev-kit:configure-project`. Réponds à l'interview (seulement les questions auxquelles le code ne répond pas), relis l'aperçu, accepte ou corrige.
 2. Redémarre la session pour charger les hooks, puis vérifie avec `/hooks`.
 3. Si le code est ancien, lance `/superdev-kit:audit-practices` et lis le rapport.
 4. Pour les changements, suis le cycle du chapitre 5.

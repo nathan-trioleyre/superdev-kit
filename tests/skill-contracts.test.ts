@@ -89,6 +89,14 @@ describe("configure-project hooks", () => {
     }
   });
 
+  it("asks only what the code does not answer, without a fixed cap", () => {
+    assert.doesNotMatch(text, /At most \*\*4 questions\*\*/);
+    assert.match(
+      text,
+      /only if the code does not give the answer and the answer changes a written file/,
+    );
+  });
+
   it("injects the handover note at startup and after /clear only", () => {
     const line = findLine(text, (l) => l.includes('"SessionStart"'));
     assert.ok(line.includes('"matcher": "startup|clear"'), line);
