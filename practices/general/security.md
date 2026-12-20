@@ -20,7 +20,7 @@ Application security practices valid for all stacks, drawn from the OWASP Top 10
 - [judgment] Access control denied by default, except for public resources (A01:2025 Broken Access Control).
 - [judgment] The access control model enforces record ownership: a user acts only on their own records.
 - [judgment] Rate-limit APIs and controllers to reduce the impact of automated attack tools, and log access control failures with an alert when necessary.
-- [judgment] Store passwords with Argon2id (at minimum m=19456, i.e. 19 MiB, t=2, p=1); scrypt only if Argon2id is unavailable, PBKDF2 if FIPS-140 compliance requires it, bcrypt only for an existing system.
+- [judgment] Store passwords with Argon2id (minimum m=19456, i.e. 19 MiB, t=2, p=1); use scrypt if Argon2id is not available, PBKDF2 when FIPS-140 compliance is required, and keep bcrypt only for legacy systems where Argon2 and scrypt are not available.
 - [judgment] Any pepper is kept outside the password database, in a secrets vault or an HSM; it provides defense in depth and, if compromised, must be changed.
 - [judgment] Do not hard-code secrets in source code in plaintext (nor in Docker `ENV` or `ARG` instructions); let the workload fetch the secrets it needs from a secrets manager.
 - [judgment] Apply least privilege across all secrets infrastructure; rotate according to credential privilege and exposure, immediately when a compromise is suspected; revoke an exposed secret immediately and remove it from the exposed system (including code or logs).

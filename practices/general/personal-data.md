@@ -4,9 +4,10 @@ sources:
   - https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre4
   - https://www.cnil.fr/fr/ce-quil-faut-savoir-sur-lanalyse-dimpact-relative-la-protection-des-donnees-aipd
   - https://www.cnil.fr/fr/guide-rgpd-du-developpeur
+  - https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-42019-article-25-data-protection-design-and_en
 last_verified: 2026-12-20
 ---
-Practices for processing personal data in software (French and European context, including finance). They draw on the CNIL's GDPR guide for developers, the text of Regulation (EU) 2016/679 (as published by the CNIL). They are not legal advice.
+Practices for processing personal data in software (French and European context, including finance). They draw on the CNIL's GDPR guide for developers, the text of Regulation (EU) 2016/679 (as published by the CNIL) and the EDPB Guidelines 4/2019 on Article 25. They are not legal advice.
 
 ## Practices
 - [judgment] Minimization: collect only the data strictly necessary for each purpose (GDPR Article 5(1)(c): adequate, relevant and limited to what is necessary); think through the data types to collect before building the application, and keep only the precision needed (for example a birth year rather than a full date, if only the year is needed).
