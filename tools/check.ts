@@ -4,10 +4,12 @@
  * Checks the practice sheets, the skills, the plugin manifests and the settings
  * template. Node standard library only (Node 22.18 or later, runs TypeScript directly).
  *
- * Usage: node tools/check.ts [--stale] [root]   (root = current directory by default)
+ * Usage: node tools/check.ts [--stale | --links] [root]   (root = current directory by default)
  * Exit code: 0 if everything is consistent, 1 otherwise.
  * Sheets verified more than 90 days ago are only reported as warnings; with --stale, the check
  * only looks at their age and fails if there is any (used by the monthly workflow).
+ * With --links, it opens every source URL of the sheets and the guide, and fails only on a link
+ * that is surely dead (404, 410, unknown host); a refusal or a timeout is only reported.
  */
 
 import fs from "node:fs";
@@ -412,6 +414,25 @@ export function checkManifests(root: string): string[] {
   return errors;
 }
 
+/** The first `## X.Y.Z` heading of CHANGELOG.md must be the version of plugin.json. */
+export function checkChangelog(root: string): string[] {
+  const file = path.join(root, "CHANGELOG.md");
+  const manifest = path.join(root, ".claude-plugin", "plugin.json");
+  if (!fs.existsSync(file) || !fs.existsSync(manifest)) {
+    return [];
+  }
+  const plugin: unknown = JSON.parse(fs.readFileSync(manifest, "utf-8"));
+  const version = isRecord(plugin) ? plugin.version : undefined;
+  const first = /^## (\d+\.\d+\.\d+)/m.exec(fs.readFileSync(file, "utf-8"))?.[1];
+  if (first === version) {
+    return [];
+  }
+  return [
+    `CHANGELOG.md : première entrée « ${show(first)} » différente de la version ` +
+      `« ${show(version)} » de .claude-plugin/plugin.json`,
+  ];
+}
+
 /** Translate an fnmatch pattern (`*`, `?`, `[seq]`) into an anchored regular expression. */
 function globToRegExp(pattern: string): RegExp {
   let source = "";
@@ -584,6 +605,9 @@ function checkPracticesFolder(practices: string): string[] {
 
 export function checkRepo(root: string): string[] {
   const errors = checkManifests(root);
+  if (errors.length === 0) {
+    errors.push(...checkChangelog(root));
+  }
   const practices = path.join(root, "practices");
   if (fs.existsSync(practices) && fs.statSync(practices).isDirectory()) {
     errors.push(...checkDetection(root));
@@ -606,10 +630,122 @@ function printLine(line: string): void {
   console.log(line);
 }
 
+/** Source URLs of the sheets (`sources`) and of the guide (`## Sources` lists), sorted, once each. */
+export function sourceUrls(root: string): string[] {
+  const urls = new Set<string>();
+  const practices = path.join(root, "practices");
+  if (fs.existsSync(practices)) {
+    for (const sheet of markdownFiles(practices)) {
+      const sources = readFrontmatter(fs.readFileSync(sheet, "utf-8"))[0].sources;
+      for (const url of Array.isArray(sources) ? sources : []) {
+        urls.add(url);
+      }
+    }
+  }
+  const guide = path.join(root, "docs", "guide");
+  if (fs.existsSync(guide)) {
+    for (const chapter of markdownFiles(guide)) {
+      for (const line of splitLines(fs.readFileSync(chapter, "utf-8"))) {
+        const match = /^- (https:\/\/\S+)$/.exec(line.trim());
+        if (match?.[1] !== undefined) {
+          urls.add(match[1]);
+        }
+      }
+    }
+  }
+  return [...urls].sort();
+}
+
+export type LinkState = "ok" | "dead" | "unverified";
+/** Opens a URL: the HTTP status, or an error. */
+export type Fetcher = (url: string) => Promise<number>;
+
+const DEAD_STATUSES: readonly number[] = [404, 410];
+const LINK_TIMEOUT_MS = 20_000;
+const LINK_CONCURRENCY = 6;
+
+/** GET with redirects followed; many documentation sites refuse HEAD. */
+const httpStatus: Fetcher = async (url) => {
+  const response = await fetch(url, {
+    redirect: "follow",
+    signal: AbortSignal.timeout(LINK_TIMEOUT_MS),
+    headers: { "user-agent": "superdev-kit-link-check" },
+  });
+  await response.body?.cancel();
+  return response.status;
+};
+
+/** Error code of a failed fetch (`ENOTFOUND`…), looked up in its cause chain. */
+function errorCode(error: unknown): string | undefined {
+  let current: unknown = error;
+  for (let depth = 0; depth < 4 && isRecord(current); depth += 1) {
+    if (typeof current.code === "string") {
+      return current.code;
+    }
+    current = current.cause;
+  }
+  return undefined;
+}
+
+async function linkState(url: string, fetcher: Fetcher): Promise<[LinkState, string]> {
+  try {
+    const status = await fetcher(url);
+    if (DEAD_STATUSES.includes(status)) {
+      return ["dead", `HTTP ${String(status)}`];
+    }
+    return status < 400 ? ["ok", ""] : ["unverified", `HTTP ${String(status)}`];
+  } catch (error) {
+    const code = errorCode(error);
+    if (code === "ENOTFOUND") {
+      return ["dead", "hôte inconnu"];
+    }
+    return ["unverified", code ?? (error instanceof Error ? error.name : "erreur")];
+  }
+}
+
+/** Each URL that is not ok, with its state and the reason, in the order of `urls`. */
+export async function checkLinks(
+  urls: readonly string[],
+  fetcher: Fetcher = httpStatus,
+): Promise<{ url: string; state: LinkState; reason: string }[]> {
+  const results: { url: string; state: LinkState; reason: string }[] = [];
+  for (let start = 0; start < urls.length; start += LINK_CONCURRENCY) {
+    const batch = urls.slice(start, start + LINK_CONCURRENCY);
+    const states = await Promise.all(batch.map((url) => linkState(url, fetcher)));
+    states.forEach(([state, reason], index) => {
+      const url = batch[index];
+      if (state !== "ok" && url !== undefined) {
+        results.push({ url, state, reason });
+      }
+    });
+  }
+  return results;
+}
+
+/** --links: reports dead and unverified links; the exit code is 1 if a link is dead. */
+export async function mainLinks(
+  root: string,
+  log: Log = printLine,
+  fetcher: Fetcher = httpStatus,
+): Promise<number> {
+  const urls = sourceUrls(root);
+  const problems = await checkLinks(urls, fetcher);
+  const dead = problems.filter((problem) => problem.state === "dead");
+  for (const problem of problems) {
+    const label = problem.state === "dead" ? "Lien mort" : "Lien non vérifiable";
+    log(`${label} (${problem.reason}) : ${problem.url}`);
+  }
+  log(
+    `${String(urls.length)} lien(s) vérifié(s), ${String(dead.length)} mort(s), ` +
+      `${String(problems.length - dead.length)} non vérifiable(s).`,
+  );
+  return dead.length > 0 ? 1 : 0;
+}
+
 /** Runs the checker and returns the exit code. `log` receives each output line. */
 export function main(argv: string[] = process.argv.slice(2), log: Log = printLine): number {
   const staleOnly = argv.includes("--stale");
-  const root = argv.find((argument) => argument !== "--stale") ?? ".";
+  const root = argv.find((argument) => !argument.startsWith("--")) ?? ".";
   const practices = path.join(root, "practices");
   const hasPractices = fs.existsSync(practices) && fs.statSync(practices).isDirectory();
   const stale = hasPractices ? staleSheets(root) : [];
@@ -636,5 +772,8 @@ export function main(argv: string[] = process.argv.slice(2), log: Log = printLin
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  process.exitCode = main();
+  const argv = process.argv.slice(2);
+  process.exitCode = argv.includes("--links")
+    ? await mainLinks(argv.find((argument) => !argument.startsWith("--")) ?? ".")
+    : main(argv);
 }

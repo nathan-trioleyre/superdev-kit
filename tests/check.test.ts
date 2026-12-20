@@ -7,7 +7,9 @@ import path from "node:path";
 import { describe, test } from "node:test";
 
 import {
+  checkChangelog,
   checkDetection,
+  checkLinks,
   checkGeneralSheet,
   checkManifests,
   checkRepo,
@@ -16,7 +18,9 @@ import {
   checkStackSheet,
   checkVersionSheet,
   main,
+  mainLinks,
   readFrontmatter,
+  sourceUrls,
   staleSheets,
 } from "../tools/check.ts";
 
@@ -77,6 +81,15 @@ function withTempDir<T>(action: (tmp: string) => T): T {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "superdev-check-"));
   try {
     return action(tmp);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+async function withTempDirAsync(action: (tmp: string) => Promise<void>): Promise<void> {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "superdev-check-"));
+  try {
+    await action(tmp);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -484,5 +497,97 @@ describe("stale sheets and detection", () => {
   test("real detection table is consistent", () => {
     const root = path.resolve(import.meta.dirname, "..");
     assert.deepEqual(checkDetection(root), []);
+  });
+});
+
+describe("source links", () => {
+  /** A fetcher that answers from a table, and throws an error with a code for the others. */
+  function fakeFetcher(answers: Record<string, number>, code = "ENOTFOUND") {
+    return (url: string): Promise<number> => {
+      const status = answers[url];
+      if (status === undefined) {
+        return Promise.reject(new TypeError("fetch failed", { cause: { code } }));
+      }
+      return Promise.resolve(status);
+    };
+  }
+
+  test("collects sheet sources and guide sources once", () => {
+    const urls = withTempDir((tmp) => {
+      write(tmp, "practices/go/practices.md", sheet());
+      write(
+        tmp,
+        "docs/guide/01-a.md",
+        "# A\n\n## Sources\n\n- https://example.org/guide\n- https://go.dev/doc/effective_go\n",
+      );
+      return sourceUrls(tmp);
+    });
+    assert.ok(urls.includes("https://example.org/guide"), urls.join("\n"));
+    assert.equal(urls.filter((url) => url === "https://go.dev/doc/effective_go").length, 1);
+  });
+
+  test("404, 410 and an unknown host are dead; a refusal is only unverified", async () => {
+    const results = await checkLinks(
+      [
+        "https://a.test/ok",
+        "https://a.test/gone",
+        "https://a.test/old",
+        "https://a.test/no",
+        "https://x.test/",
+      ],
+      fakeFetcher({
+        "https://a.test/ok": 200,
+        "https://a.test/gone": 404,
+        "https://a.test/old": 410,
+        "https://a.test/no": 403,
+      }),
+    );
+    const states = Object.fromEntries(results.map((r) => [r.url, r.state]));
+    assert.deepEqual(states, {
+      "https://a.test/gone": "dead",
+      "https://a.test/old": "dead",
+      "https://a.test/no": "unverified",
+      "https://x.test/": "dead",
+    });
+  });
+
+  test("a timeout is unverified, not dead", async () => {
+    const results = await checkLinks(
+      ["https://slow.test/"],
+      fakeFetcher({}, "UND_ERR_CONNECT_TIMEOUT"),
+    );
+    assert.equal(results[0]?.state, "unverified");
+  });
+
+  test("links option fails only on a dead link", async () => {
+    await withTempDirAsync(async (tmp) => {
+      write(tmp, "docs/guide/01-a.md", "## Sources\n\n- https://a.test/x\n");
+      const lines: string[] = [];
+      const log = (line: string): void => {
+        lines.push(line);
+      };
+      assert.equal(await mainLinks(tmp, log, fakeFetcher({ "https://a.test/x": 403 })), 0);
+      assert.equal(await mainLinks(tmp, log, fakeFetcher({ "https://a.test/x": 404 })), 1);
+      assert.ok(
+        lines.some((line) => line.startsWith("Lien mort")),
+        lines.join("\n"),
+      );
+    });
+  });
+});
+
+describe("changelog", () => {
+  test("first entry must match the plugin version", () => {
+    withTempDir((tmp) => {
+      write(tmp, ".claude-plugin/plugin.json", JSON.stringify({ version: "1.2.0" }));
+      write(tmp, "CHANGELOG.md", "# Journal\n\n## 1.1.0 : 2026-01-01\n");
+      assert.equal(checkChangelog(tmp).length, 1);
+      write(tmp, "CHANGELOG.md", "# Journal\n\n## 1.2.0 : 2026-02-01\n\n## 1.1.0 : 2026-01-01\n");
+      assert.deepEqual(checkChangelog(tmp), []);
+    });
+  });
+
+  test("real changelog matches the plugin version", () => {
+    assert.deepEqual(checkChangelog(path.resolve(import.meta.dirname, "..")), []);
   });
 });
