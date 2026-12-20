@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // PostToolUse hook: format only the file Claude has just written.
 //
-// Usage in .claude/settings.json (the file path is appended to the command):
-//   node "$CLAUDE_PROJECT_DIR/.claude/hooks/format-file.mjs" npx prettier --write
+// Usage in .claude/settings.json (exec form, no shell, same line on every system; the file path
+// is appended to the command):
+//   {"type": "command", "command": "node",
+//    "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/format-file.mjs", "npx", "prettier", "--write"]}
 //
 // A formatter failure never blocks Claude: the message goes to stderr, the exit code stays 0.
 import { spawnSync } from "node:child_process";

@@ -23,9 +23,9 @@ You configure the current project, or the one whose path is given in `$ARGUMENTS
 
 1. Read the root, the manifests (`pyproject.toml`, `package.json`, `*.csproj`, `go.mod`, `Cargo.toml`, `composer.json`, `pom.xml`…), the CI (`.github/workflows`, `.gitlab-ci.yml`), the README and the `Makefile` if there is one.
 2. List **all** the stacks (a monorepo has several) and their major version, read from the manifest, following `${CLAUDE_SKILL_DIR}/../../practices/detection.md` (which marker matches which sheet).
-3. Note the **real commands**: install, run, test, lint, format, build, and the single "verify" command (lint, types, tests). They take precedence over any default.
-4. Take stock of what exists: `CLAUDE.md`, `.claude/` (settings, hooks, agents, rules), configured linter and formatter, `.editorconfig`, git hooks, package manager (lockfile), editors in use (`.vscode/`, `.idea/`, `*.sln` with `.vs/`) and what the CI runs.
-5. For each stack, read the sheet `${CLAUDE_SKILL_DIR}/../../practices/<stack>/practices.md`. Here it serves only two purposes: the "Defaults (new project)" section, if the project is empty or has no tooling yet, and the default linter and formatter. Do not copy its practices into `CLAUDE.md`. A stack without a sheet: say so, continue with the commands read in the project, and propose `/audit-practices` at the end.
+3. Note the **real commands**: install, run, test, lint, format, build, and the single "verify" command (lint, types, tests). They take precedence over any default. If there is no single "verify" command, propose one in step 3 (a `verify` script in the manifest, the `Makefile` or the build tool, chaining the existing checks): `CLAUDE.md`, the `Stop` hook and the CI all rely on it.
+4. Take stock of what exists: `CLAUDE.md`, `.claude/` (settings, hooks, agents, rules), configured linter and formatter, `.editorconfig`, git hooks, package manager (lockfile), editors in use (`.vscode/`, `.idea/`, `*.sln` or `*.slnx` with `.vs/`) and what the CI runs.
+5. For each stack, read the sheet `${CLAUDE_SKILL_DIR}/../../practices/<stack>/practices.md`. Here it serves only two purposes: the "Defaults (new project)" section, if the project is empty or has no tooling yet, and the default linter and formatter. Do not copy its practices into `CLAUDE.md`. **A stack without a sheet** (the kit is generic: any language or framework can be met): say so, then write its sheet before going on, from the official documentation of the stack and of its tools (WebSearch, WebFetch), in the kit's format (frontmatter `stack`, `sources`, `last_verified`; "Defaults (new project)" of 3 to 5 bullets; "Practices" of at most 20 bullets tagged `[tool]` or `[judgment]`; official sources only). Show it and save it after agreement following `${CLAUDE_SKILL_DIR}/../../docs/kit-writing-rule.md`. Its "Defaults" then give the linter, formatter and tests of step 4. If the user declines, continue with the commands read in the project and propose `/audit-practices` at the end.
 
 ## Step 2: interview
 
@@ -49,21 +49,19 @@ Show the list of files with their content first, then write them only after agre
 
 Each hook must work for every member of the team (Linux, macOS, WSL, Git Bash, native Windows). The kit therefore provides **reference scripts** in Node, which is the same command (`node`) on every platform: `${CLAUDE_SKILL_DIR}/templates/hooks/format-file.mjs`, `${CLAUDE_SKILL_DIR}/templates/hooks/verify.mjs` and `${CLAUDE_SKILL_DIR}/templates/hooks/handover.mjs`. Copy them **as they are** into `.claude/hooks/` (the project then has no dependency on the plugin); the command to run is passed as arguments, nothing needs editing in the script. The only requirement is Node on the team's machines: say so, and if a project cannot have it, propose a short script in its own runtime that does the same. Running `/configure-project` again offers to update them if the template changed.
 
-A hook runs in the current directory, which changes if Claude enters a subfolder: the script path starts from `CLAUDE_PROJECT_DIR`, and the script runs the command from the project root.
-- **Linux, macOS, WSL, Git Bash (POSIX shell)**: the commands below, as they are.
-- **Native Windows without Git Bash (PowerShell)**: replace `"$CLAUDE_PROJECT_DIR/..."` with `"$env:CLAUDE_PROJECT_DIR/..."`; the rest is identical.
+A hook runs in the current directory, which changes if Claude enters a subfolder: the script path starts from `${CLAUDE_PROJECT_DIR}`, and the script runs the command from the project root. The hooks use the **exec form** (`"command"` plus `"args"`): no shell runs it, Claude Code replaces `${CLAUDE_PROJECT_DIR}` itself, so the same committed line works on Linux, macOS, WSL, Git Bash and native Windows with PowerShell alone. Never write the shell form (`"node \"$CLAUDE_PROJECT_DIR/...\""`) in a shared file: `$CLAUDE_PROJECT_DIR` only expands in a POSIX shell, and a teammate without Git Bash runs hooks in PowerShell. Each element of `"args"` is one argument: split the project's command into words.
 
 - **Formatting**, `PostToolUse` with the matcher `Edit|Write`: the script formats only the **modified file** (its path is read from the hook's JSON input and appended to the command). Never the whole project: on an old project it would drown the change in a reformat and slow down every edit. The global reformat is done once, in a separate commit (see step 4). The command is the project's formatter: `uv run ruff format`, `npx prettier --write`, `dotnet format --include`…
   ```json
-  "PostToolUse": [{"matcher": "Edit|Write", "hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-file.mjs\" npx prettier --write", "timeout": 30}]}]
+  "PostToolUse": [{"matcher": "Edit|Write", "hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/format-file.mjs", "npx", "prettier", "--write"], "timeout": 30}]}]
   ```
-- **End-of-turn verification**, `Stop`: **proposed, disabled by default**. A failure sends Claude back to work, which costs tokens: enable it only if the "verify" command is fast. Claude Code stops blocking after eight consecutive refusals. The script sends the details to stderr, which Claude receives, and one line to stdout so that a failure whose message contains "No such file" is not taken for a missing script; it exits with `exit 2` on failure.
+- **End-of-turn verification**, `Stop`: **proposed, disabled by default**. A failure sends Claude back to work, which costs tokens: enable it only if the "verify" command is fast. To limit that cost the script does not run the command again when nothing changed in the working tree since its last pass, and it sends Claude back **once** per turn: if the check still fails after that attempt (`stop_hook_active`), it warns the user instead of blocking again. It sends the details to stderr, which Claude receives, and exits with `exit 2` on failure.
   ```json
-  "Stop": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify.mjs\" npm test", "timeout": 120}]}]
+  "Stop": [{"hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/verify.mjs", "npm", "test"], "timeout": 120}]}]
   ```
-- **Handover note**, `SessionStart`: optional, for users of `/handover`. The script injects the note into the session context if it exists.
+- **Handover note**, `SessionStart`: optional, for users of `/handover`. The script injects the note into the context, with its date, at a new session or after `/clear` only (matcher `startup|clear`): a resumed or compacted session already has the work in its context.
   ```json
-  "SessionStart": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/handover.mjs\""}]}]
+  "SessionStart": [{"matcher": "startup|clear", "hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/handover.mjs"]}]}]
   ```
 
 ## Step 4: linter, formatter, editor, CI and options
@@ -79,14 +77,14 @@ A hook runs in the current directory, which changes if Claude enters a subfolder
 4. **Options**, each with agreement:
    - **initial reformat**: if the project has a formatter and its check mode command (`ruff format --check`, `prettier --check .`, `dotnet format --verify-no-changes`…) reports files, the global reformat is legitimate, but it is done **once, alone in its commit** (`style: apply the formatter`), before any other change, so as not to drown the useful changes nor distort `git blame`. Then write that commit's hash in `.git-blame-ignore-revs` and run `git config blame.ignoreRevsFile .git-blame-ignore-revs` (GitHub and GitLab also read this file). Without agreement, reformat nothing;
    - `.editorconfig` if absent: copy `${CLAUDE_SKILL_DIR}/templates/.editorconfig`;
-   - git pre-commit hook (fast checks and `gitleaks` if installed), only if there is no git hook manager (`.husky/`, `.pre-commit-config.yaml`, `lefthook.yml`, `.githooks/`), if `git config core.hooksPath` is not already set and if `.git/hooks/` contains no real hook (other than a `*.sample` file): copy `${CLAUDE_SKILL_DIR}/templates/pre-commit` to `.githooks/pre-commit`, make it executable (`chmod +x` and `git update-index --chmod=+x .githooks/pre-commit` so the executable bit is kept from Windows), then run `git config core.hooksPath .githooks`. The template checks Python, JavaScript and TypeScript, Rust, Go and C#, from the folder of the nearest manifest (monorepo); Java and PHP are not covered: tell the user.
+   - git pre-commit hook (fast checks and `gitleaks` if installed), only if there is no git hook manager (`.husky/`, `.pre-commit-config.yaml`, `lefthook.yml`, `.githooks/`), if `git config core.hooksPath` is not already set and if `.git/hooks/` contains no real hook (other than a `*.sample` file): copy `${CLAUDE_SKILL_DIR}/templates/pre-commit` to `.githooks/pre-commit`, make it executable (`chmod +x` and `git update-index --chmod=+x .githooks/pre-commit` so the executable bit is kept from Windows), then run `git config core.hooksPath .githooks`. That setting is local to each clone: add the command to the `## Commands` of `CLAUDE.md` (and to the README if it has a setup section) so that every teammate enables the hook. The template checks Python, JavaScript and TypeScript, Rust, Go and C#, from the folder of the nearest manifest (monorepo); Java and PHP are not covered: tell the user.
 
 ## Step 5: project that already has a configuration
 
 An existing file is never overwritten.
 
 - **`CLAUDE.md`**: compare section by section with the template (only in the template, only in the user's, different). Ask the conflict questions one at a time, then propose a merge that keeps the existing content. Remove content only if the user asks.
-- **`.claude/settings.json`**: additive merge of the `allow`, `deny` and `hooks` lists. Save the old file as `settings.json.bak` before changing it, and remove no existing rule.
+- **`.claude/settings.json`**: additive merge of the `allow`, `deny` and `hooks` lists. Save the old file as `settings.json.bak` before changing it, remove no existing rule, and delete the `.bak` once the user has checked the result.
 - **`.claude/context/project.md`**: same method as `CLAUDE.md`.
 - **`.vscode/settings.json`** and **`.vscode/extensions.json`**: additive merge, key by key; an existing key that differs is settled with the user.
 

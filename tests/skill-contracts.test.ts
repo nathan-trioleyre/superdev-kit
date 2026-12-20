@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Contracts of the skills and the guide.
  *
  * Key phrases that a change must not make disappear.
@@ -81,6 +81,17 @@ describe("configure-project hooks", () => {
     for (const line of hookLines) {
       assert.ok(line.includes("CLAUDE_PROJECT_DIR"), line.slice(0, 60));
     }
+  });
+
+  it("uses the exec form, which needs no shell", () => {
+    for (const line of hookLines) {
+      assert.ok(line.includes('"command": "node", "args": ["${CLAUDE_PROJECT_DIR}/'), line);
+    }
+  });
+
+  it("injects the handover note at startup and after /clear only", () => {
+    const line = findLine(text, (l) => l.includes('"SessionStart"'));
+    assert.ok(line.includes('"matcher": "startup|clear"'), line);
   });
 
   it("calls the reference scripts", () => {
@@ -190,19 +201,20 @@ describe("editor and CI", () => {
   });
 });
 
-describe("cited templates", () => {
-  it("has every template cited by a skill", () => {
+describe("cited paths", () => {
+  it("has every file and folder cited by a skill", () => {
     const dir = path.join(ROOT, "skills");
     let cited = 0;
     for (const skill of foldersWith(dir, "SKILL.md")) {
       const text = readAbsolute(path.join(dir, skill, "SKILL.md"));
-      for (const match of text.matchAll(/\$\{CLAUDE_SKILL_DIR\}\/templates\/([^`\s]+)/g)) {
-        cited += 1;
+      for (const match of text.matchAll(/\$\{CLAUDE_SKILL_DIR\}\/([^`\s]+)/g)) {
         const name = match[1] ?? "";
-        assert.ok(isFile(path.join(dir, skill, "templates", name)), `${skill}: ${name}`);
+        if (name.includes("<") || name.includes("*")) continue;
+        cited += 1;
+        assert.ok(existsSync(path.join(dir, skill, name)), `${skill}: ${name}`);
       }
     }
-    assert.ok(cited > 0, "no template cited: the expression no longer finds anything");
+    assert.ok(cited > 5, "too few paths found: the expression no longer finds them");
   });
 });
 
