@@ -28,3 +28,5 @@ derniere_verification: 2026-11-28
 - [jugement] Tests dans `tests/`, un comportement par test, des fixtures plutôt que du code d'initialisation.
 - [jugement] `logging` pour les événements à suivre ; `print()` seulement pour la sortie normale d'un CLI.
 - [jugement] Ne pas mélanger black, isort ou flake8 avec ruff, sauf si le projet les utilise déjà.
+- [outil] Familles de règles ruff à activer : `select = ["E", "F", "I", "B", "UP", "SIM", "C90", "S", "RUF"]`, avec `lint.mccabe.max-complexity` à 12 (seuil du kit) et `S101` toléré dans les tests par `lint.per-file-ignores`.
+- [outil] Code inatteignable signalé, hors de `strict` : `warn_unreachable = True` de mypy.

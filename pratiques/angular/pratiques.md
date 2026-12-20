@@ -15,6 +15,8 @@ sources:
   - https://angular.dev/guide/di/lazy-loading-services
   - https://angular.dev/guide/templates/control-flow
   - https://angular.dev/api/router/withExperimentalPlatformNavigation
+  - https://eslint.org/docs/latest/rules/complexity
+  - https://eslint.org/docs/latest/rules/max-depth
 derniere_verification: 2026-11-28
 ---
 ## Choix par défaut (projet neuf)
@@ -31,3 +33,4 @@ derniere_verification: 2026-11-28
 - [jugement] Ne pas modifier `package-lock.json` à la main.
 - [jugement] Tester le comportement des composants à travers le DOM, pas leurs membres privés.
 - [jugement] Mettre à jour avec `ng update`, une version majeure à la fois, plutôt qu'en éditant à la main les versions `@angular/*`.
+- [outil] Limiter la complexité du code : règles ESLint `complexity` (seuil du kit : 12, le défaut d'ESLint est 20) et `max-depth` (4), en avertissement.

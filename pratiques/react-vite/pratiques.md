@@ -7,6 +7,8 @@ sources:
   - https://react.dev/learn/you-might-not-need-an-effect
   - https://react.dev/reference/eslint-plugin-react-hooks
   - https://typescript-eslint.io/getting-started/
+  - https://eslint.org/docs/latest/rules/complexity
+  - https://eslint.org/docs/latest/rules/max-depth
 derniere_verification: 2026-11-28
 ---
 ## Choix par défaut (projet neuf)
@@ -25,3 +27,4 @@ derniere_verification: 2026-11-28
 - [outil] Garder `eslint-plugin-react-hooks` activé et corriger ses avertissements au lieu de les désactiver.
 - [jugement] Tester avec Vitest (`vitest run` exécute une fois, `vitest` surveille) : il lit `vite.config.*`, donc alias et plugins sont repris.
 - [jugement] `npm ci` pour des installations reproductibles ; ne pas modifier `package-lock.json` à la main.
+- [outil] Limiter la complexité du code : règles ESLint `complexity` (seuil du kit : 12, le défaut d'ESLint est 20) et `max-depth` (4), en avertissement.

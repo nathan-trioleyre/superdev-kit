@@ -7,6 +7,8 @@ sources:
   - https://vite.dev/guide/
   - https://vite.dev/guide/env-and-mode
   - https://vitest.dev/guide/
+  - https://eslint.org/docs/latest/rules/complexity
+  - https://eslint.org/docs/latest/rules/max-depth
 derniere_verification: 2026-11-28
 ---
 ## Choix par défaut (projet neuf)
@@ -24,3 +26,4 @@ derniere_verification: 2026-11-28
 - [jugement] Seules les variables préfixées `VITE_` atteignent le client (`import.meta.env`) et sont figées au build : jamais de secrets dedans.
 - [jugement] Tester avec Vitest (`vitest run` exécute une fois) : il lit `vite.config.*`, donc plugins et configuration Vite sont repris.
 - [jugement] `npm ci` pour des installations reproductibles ; ne pas modifier `package-lock.json` à la main.
+- [outil] Limiter la complexité du code : règles ESLint `complexity` (seuil du kit : 12, le défaut d'ESLint est 20) et `max-depth` (4), en avertissement.

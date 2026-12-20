@@ -8,6 +8,8 @@ sources:
   - https://typescript-eslint.io/rules/no-explicit-any/
   - https://typescript-eslint.io/rules/explicit-module-boundary-types/
   - https://docs.npmjs.com/cli/v11/commands/npm-ci
+  - https://eslint.org/docs/latest/rules/complexity
+  - https://eslint.org/docs/latest/rules/max-depth
 derniere_verification: 2026-11-28
 ---
 ## Choix par défaut (projet neuf)
@@ -23,3 +25,5 @@ derniere_verification: 2026-11-28
 - [jugement] `npm ci` pour des installations reproductibles (exige un lockfile, ne le réécrit jamais) ; ne pas modifier `package-lock.json` à la main.
 - [jugement] Types explicites sur les arguments et le retour des fonctions exportées (`explicit-module-boundary-types`).
 - [jugement] `import type` ou `import { type X }` pour les imports de types seuls ; `verbatimModuleSyntax` l'impose.
+- [outil] Limiter la complexité du code : règles ESLint `complexity` (seuil du kit : 12, le défaut d'ESLint est 20) et `max-depth` (4), en avertissement.
+- [outil] Accès indexés et surcharges contrôlés, hors de `strict` : `noUncheckedIndexedAccess` et `noImplicitOverride` dans `tsconfig.json`.
