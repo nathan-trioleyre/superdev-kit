@@ -19,14 +19,14 @@ derniere_verification: 2026-11-28
 ---
 ## Choix par défaut (projet neuf)
 - Gestionnaire de paquets : `npm` (`npm ci`, lockfile commité)
-- Linter : `angular-eslint` (`npm run lint`, `presets/eslint.config.mjs.template`) ; formateur : `prettier` (`npm run format`)
+- Linter : `angular-eslint` (`npm run lint`) ; formateur : `prettier` (`npm run format`)
 - Tests : `npm test -- --no-watch` (une seule exécution)
 
 ## Pratiques
 - [jugement] Suivre le guide de style Angular et générer le code avec `ng generate` pour que les noms de fichiers et la structure restent standard.
 - [jugement] Pas de logique dans les templates : l'état dérivé va dans `computed`, des getters ou des pipes.
 - [jugement] Se désabonner automatiquement (`async` pipe ou mécanisme du framework) ; jamais de `subscribe` manuel qui fuit.
-- [outil] Pas de `any` : règle `@typescript-eslint/no-explicit-any` (presets/eslint.config.mjs.template).
+- [outil] Pas de `any` : règle `@typescript-eslint/no-explicit-any`.
 - [jugement] Garder TypeScript `strict` et les templates stricts activés.
 - [jugement] Ne pas modifier `package-lock.json` à la main.
 - [jugement] Tester le comportement des composants à travers le DOM, pas leurs membres privés.

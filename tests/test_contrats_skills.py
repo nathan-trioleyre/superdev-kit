@@ -67,6 +67,14 @@ class TestCouvertureDesPresets(unittest.TestCase):
                 )
 
 
+class TestAucunRenvoiAuxPresets(unittest.TestCase):
+    def test_les_fiches_ne_citent_pas_de_preset(self):
+        for fiche in sorted((RACINE / "pratiques").glob("*/pratiques.md")):
+            with self.subTest(stack=fiche.parent.name):
+                texte = fiche.read_text(encoding="utf-8").lower()
+                self.assertNotIn("preset", texte)
+
+
 class TestAuditPratiques(unittest.TestCase):
     def setUp(self):
         self.texte = lire("skills/audit-pratiques/SKILL.md")

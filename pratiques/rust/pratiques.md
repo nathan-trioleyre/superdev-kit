@@ -12,7 +12,7 @@ derniere_verification: 2026-11-28
 ---
 ## Choix par défaut (projet neuf)
 - Gestionnaire de paquets : `cargo` (`cargo add`, `Cargo.lock` commité en cas de doute)
-- Formateur : `cargo fmt` (`presets/rustfmt.toml.template`) ; lint : `cargo clippy` (`presets/clippy.toml.template`)
+- Formateur : `cargo fmt` (`rustfmt.toml`) ; lint : `cargo clippy` (`clippy.toml`)
 - Tests : `cargo test --workspace`
 
 ## Pratiques

@@ -15,12 +15,12 @@ derniere_verification: 2026-11-28
 ---
 ## Choix par défaut (projet neuf)
 - Paquets : NuGet (`dotnet restore`)
-- Formateur : `dotnet format` (`dotnet format --verify-no-changes` en vérification) ; analyseurs Roslyn (`presets/Directory.Build.props.template`, `presets/.globalconfig.template`)
+- Formateur : `dotnet format` (`dotnet format --verify-no-changes` en vérification) ; analyseurs Roslyn (`Directory.Build.props`, `.globalconfig`)
 - Build et tests : `dotnet build`, `dotnet test`
 
 ## Pratiques
 - [jugement] Suivre les conventions de code C# de Microsoft et le `.editorconfig` du dépôt (`dotnet format` applique EditorConfig ; `--verify-no-changes` échoue si des fichiers changeraient).
-- [outil] Types référence nullables activés et warnings corrigés : `<Nullable>enable</Nullable>` (presets/Directory.Build.props.template) et `CS8602` (presets/.globalconfig.template).
+- [outil] Types référence nullables activés et warnings corrigés : `<Nullable>enable</Nullable>` (`Directory.Build.props`) et `CS8602` (`.globalconfig`).
 - [jugement] N'utiliser l'opérateur `!` (null-forgiving) qu'avec parcimonie.
 - [jugement] Ne pas bloquer sur du code asynchrone (pas de `.Result` ni `.Wait()` : des fabriques DI asynchrones bloquantes peuvent provoquer un deadlock) ; utiliser `await`.
 - [jugement] Injection par constructeur ; éviter les classes ou membres statiques avec état, l'accès statique aux services et le service locator.

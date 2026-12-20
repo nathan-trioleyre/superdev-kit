@@ -8,13 +8,13 @@ derniere_verification: 2026-11-28
 ---
 ## Choix par défaut (projet neuf)
 - Dépendances : modules Go (`go mod download`, `go mod tidy`)
-- Formatage et lint : `gofmt` et `goimports`, `golangci-lint run` et `go vet ./...` (`presets/.golangci.yml.template`)
+- Formatage et lint : `gofmt` et `goimports`, `golangci-lint run` et `go vet ./...`
 - Tests : `go test ./...`, tests pilotés par table
 
 ## Pratiques
-- [outil] Formater avec `gofmt`, jamais à la main : formateurs `gofmt` et `goimports` (presets/.golangci.yml.template).
-- [outil] Linter avec `golangci-lint run` et `go vet ./...` (presets/.golangci.yml.template).
-- [outil] Erreur retournée en dernière valeur et vérifiée immédiatement, jamais jetée avec `_` : `errcheck`, inclus dans `default: standard` (presets/.golangci.yml.template).
+- [outil] Formater avec `gofmt`, jamais à la main : formateurs `gofmt` et `goimports`.
+- [outil] Linter avec `golangci-lint run` et `go vet ./...`.
+- [outil] Erreur retournée en dernière valeur et vérifiée immédiatement, jamais jetée avec `_` : `errcheck`, inclus dans `default: standard`.
 - [jugement] Chemin nominal aligné à gauche : retourner tôt plutôt qu'écrire un `else` après un `return`.
 - [jugement] Messages d'erreur qui nomment leur origine (`"image: unknown format"`) ; `panic` seulement pour des états impossibles, jamais dans du code de bibliothèque.
 - [jugement] Noms de paquets courts, en minuscules, d'un seul mot ; pas de préfixe `Get` sur les accesseurs ; les interfaces à une méthode se terminent par `-er`.

@@ -21,7 +21,7 @@ CHOIX_PAR_DEFAUT = [
     "Linter : golangci-lint",
 ]
 PRATIQUES = [
-    "[outil] Erreur jamais ignorée : `errcheck` (presets/.golangci.yml.template).",
+    "[outil] Erreur jamais ignorée : `errcheck`.",
     "[jugement] Interfaces petites, définies côté consommateur.",
 ]
 
