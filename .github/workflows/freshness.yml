@@ -11,9 +11,9 @@ permissions:
 
 jobs:
   freshness:
-    name: fiches de plus de 90 jours
+    name: fiches anciennes et liens morts
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -21,25 +21,35 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
-      - name: Lister les fiches anciennes
-        id: stale
+      - name: Lister les fiches anciennes et les liens morts
+        id: report
         run: |
           set +e
           node tools/check.ts --stale > stale.txt
-          echo "code=$?" >> "$GITHUB_OUTPUT"
-          cat stale.txt
-      - name: Ouvrir une issue s'il y en a
-        if: steps.stale.outputs.code != '0'
+          stale=$?
+          node tools/check.ts --links > links.txt
+          links=$?
+          cat stale.txt links.txt
+          if [ "$stale" -ne 0 ] || [ "$links" -ne 0 ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Ouvrir une issue, ou compléter celle qui est ouverte
+        if: steps.report.outputs.found == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          TITLE: Fiches de pratiques à relire
         run: |
           {
-            echo "Fiches à relire avec \`/superdev-kit:update-practices\` :"
+            echo "Fiches et sources à relire avec \`/superdev-kit:update-practices\` ($(date +%Y-%m-%d)) :"
             echo
             echo '```text'
-            cat stale.txt
+            cat stale.txt links.txt
             echo '```'
           } > body.md
-          gh issue create --repo "$GITHUB_REPOSITORY" \
-            --title "Fiches de pratiques à relire ($(date +%Y-%m-%d))" \
-            --body-file body.md
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" \
+            --json number,title --jq "map(select(.title == env.TITLE)) | .[0].number // empty")
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body-file body.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file body.md
+          fi
