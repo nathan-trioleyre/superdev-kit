@@ -48,7 +48,7 @@ Un plugin regroupe skills, agents, hooks et serveurs MCP en une unité installab
 
 ## Pourquoi ce kit ne pose pas de hook venant du plugin
 
-Les hooks et permissions du projet vivent dans le `.claude/settings.json` du projet. Les scripts de hooks de référence du kit (formatage du fichier modifié, vérification, note de passation) sont écrits en Node, qui s'invoque de la même façon sur tous les systèmes ; ils sont copiés tels quels dans le projet, qui ne dépend donc pas du plugin. Ainsi le projet fonctionne chez quelqu'un qui n'a pas le plugin, et chaque projet a ses propres commandes.
+Les hooks et permissions du projet vivent dans le `.claude/settings.json` du projet. Les scripts de hooks de référence du kit (formatage du fichier modifié, vérification, note de passation) sont écrits en Node, qui s'invoque de la même façon sur tous les systèmes ; ils sont copiés tels quels dans le projet, qui ne dépend donc pas du plugin. Ils sont déclarés en **forme exec** (`"command": "node"` et une liste `"args"`) : aucun shell ne les lance et Claude Code remplace lui-même `${CLAUDE_PROJECT_DIR}`, si bien que la même ligne commitée marche sous Linux, macOS, Git Bash et PowerShell. Ainsi le projet fonctionne chez quelqu'un qui n'a pas le plugin, et chaque projet a ses propres commandes.
 
 ## Sources
 

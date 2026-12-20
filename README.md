@@ -44,7 +44,7 @@ Le dossier [docs/guide/](docs/guide/) explique comment préparer et faire évolu
 
 ## Enrichir la bibliothèque
 
-Ouvre une session dans ce dépôt et lance `/superdev-kit:update-practices <stack>` (ou le chemin d'une fiche écrite dans un autre projet). Aucune fiche n'entre sans source officielle ni sans ton accord. Avant de commiter : `python tools/check.py`.
+Ouvre une session dans ce dépôt et lance `/superdev-kit:update-practices <stack>` (ou le chemin d'une fiche écrite dans un autre projet). Aucune fiche n'entre sans source officielle ni sans ton accord. Avant de commiter : `npm run verify`.
 
 ## Langues
 
@@ -60,8 +60,10 @@ MIT, voir [LICENSE](LICENSE).
 
 ## Vérifier
 
-- `npm run check` : cohérence du dépôt, avec un avertissement pour les fiches de plus de 90 jours (`--stale` pour ne regarder que cela).
-- `npm test` : tests du vérificateur, des hooks de référence et des contrats des skills.
+- `npm run verify` : tout (lint, formatage, types, tests, cohérence), comme la CI, qui lance aussi `claude plugin validate`.
+- `npm run check` : cohérence du dépôt (fiches, skills, manifestes, journal), avec un avertissement pour les fiches de plus de 90 jours (`npm run check:stale` pour ne regarder que cela).
+- `npm run check:links` : ouvre chaque source des fiches et du guide ; échoue seulement sur un lien mort (404, 410, hôte inconnu).
+- `npm test` : tests du vérificateur, des hooks de référence, du pre-commit et des contrats des skills.
 
 ## Conception
 

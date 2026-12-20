@@ -21,7 +21,7 @@ Un harnais parfait écrit d'avance n'existe pas. Anthropic recommande de partir 
 | Trop de demandes de permission | des `allow` précis ; `/fewer-permission-prompts` en propose à partir de tes sessions |
 | Le contexte se remplit | `/clear` entre les tâches, un sous-agent pour le travail bruyant, `/compact` avec un sujet |
 | Le résultat est bon mais cher | `/effort` plus bas, un modèle léger pour les sous-agents de lecture |
-| La même leçon revient dans plusieurs projets | `/superdev-kit:learn` pour la remonter dans le kit |
+| La même leçon revient dans plusieurs projets | `/superdev-kit:learn` pour la remonter dans le kit (il lit `## Lessons` et la mémoire automatique du projet) |
 
 ## Où noter une leçon
 
@@ -42,12 +42,12 @@ Règles de gestion :
 - **Source** : la page de version ou de migration officielle de la stack, jamais un article de blog.
 - **Fusionner** : quand une majeure « et après » est devenue la norme de la fiche de stack, ses puces y entrent et la fiche de version se supprime.
 - **Supprimer** une fiche ancienne quand la majeure n'est plus supportée par l'éditeur et que plus aucun projet ne l'utilise.
-- **Entretien** : la même durée de vie que les autres fiches (90 jours). `npm run check` signale les fiches anciennes sans bloquer, et un workflow mensuel ouvre une issue avec la liste.
+- **Entretien** : la même durée de vie que les autres fiches (90 jours). `npm run check` signale les fiches anciennes sans bloquer, et un workflow mensuel ouvre une issue (ou complète celle qui est ouverte) avec les fiches anciennes et les sources mortes.
 
 ## L'entretien
 
 - **Relire `CLAUDE.md` régulièrement** et couper : `/doctor prompt-audit` repère les instructions périmées ou contradictoires.
-- **Supprimer les règles ciblées** de `.claude/rules/` une fois le code remis à niveau.
+- **Supprimer les règles ciblées** de `.claude/rules/` une fois le code remis à niveau : l'audit suivant les propose pour chaque écart corrigé.
 - **Rafraîchir les fiches de pratiques** (`/superdev-kit:update-practices`) : un audit, `npm run check` et un workflow mensuel signalent une fiche de plus de 90 jours.
 - **Garder la liste des `allow` courte** et relire `/permissions` de temps en temps.
 - **Regarder le coût** : chaque ligne chargée à chaque session se paie à chaque session.

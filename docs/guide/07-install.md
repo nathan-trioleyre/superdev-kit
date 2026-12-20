@@ -40,9 +40,27 @@ Ils s'appellent `/superdev-kit:<nom>`.
 3. Si le code est ancien, lance `/superdev-kit:audit-practices` et lis le rapport.
 4. Pour les changements, suis le cycle du chapitre 5.
 
+## Retirer l'ancien kit d'un projet
+
+Un projet configuré par l'ancien moteur (`claude-devkit` avec `apply.py`) garde des fichiers que le plugin n'utilise plus. Avant de lancer `/superdev-kit:configure-project`, retire-les à la main et relis le diff :
+
+| À retirer | Ce que c'était |
+|---|---|
+| `.claude/kit.json` | décisions et empreintes de l'ancien moteur |
+| `.claude/hooks/` (`run-hook.sh`, `guard.py`, `format.py`, `session-check.py`, `verify-stop.py`) | anciens scripts de hook |
+| les hooks qui appellent `run-hook.sh` dans `.claude/settings.json` | leur déclaration ; garde tes règles `allow` et `deny` |
+| `.claude/agents/code-reviewer.md`, `.claude/skills/review`, `.claude/skills/commit`, `.claude/skills/handoff` | remplacés par Superpowers, `/code-review` et les skills du kit |
+| `.claude/codemap.md`, `.claude/logs/` | carte du code et journaux de l'ancien moteur |
+
+`CLAUDE.md`, `CLAUDE.local.md` et `.claude/rules/` restent : `/configure-project` les compare au modèle et fusionne avec ton accord. Sur ta machine, supprime aussi les anciens liens de `~/.claude/skills/` (`claude-devkit*`, `claude-kit*`) et `~/.claude/claude-devkit.json`.
+
+## Mettre à jour
+
+`/plugin marketplace update superdev-kit` récupère la dernière version publiée, puis redémarre la session. Dans un projet, relance `/superdev-kit:configure-project` : il compare les scripts de `.claude/hooks/` aux modèles du kit et propose de les mettre à jour.
+
 ## Contribuer à la bibliothèque
 
-Dans le dépôt du kit : `npm test` lance les tests du vérificateur, et `npm run check` contrôle les fiches, les skills et les manifestes. Chaque fiche porte ses sources et sa date de vérification ; rien n'entre sans source.
+Dans le dépôt du kit : `npm run verify` lance tout (lint, formatage, types, tests, cohérence) ; `npm run check` contrôle seul les fiches, les skills, les manifestes et le journal, et `npm run check:links` ouvre chaque source des fiches et du guide. Chaque fiche porte ses sources et sa date de vérification ; rien n'entre sans source.
 
 ## Sources
 
