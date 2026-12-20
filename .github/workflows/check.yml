@@ -15,45 +15,49 @@ concurrency:
 
 jobs:
   check:
-    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    name: ${{ matrix.os }} / Node ${{ matrix.node-version }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.10", "3.13"]
+        node-version: ["22", "24"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          python-version: ${{ matrix.python-version }}
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci
       - name: Tests unitaires et contrats
-        run: python -m unittest discover -s tests -v
+        run: npm test
       - name: Vérification de cohérence du dépôt
-        run: python tools/check.py
+        run: npm run check
 
   quality:
-    name: ruff et mypy
+    name: lint, format et types
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          python-version: "3.13"
-      - name: Installer ruff et mypy aux versions du kit
-        run: python -m pip install ruff==0.17.8 mypy==2.5.0
+          node-version: "24"
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci
       - name: Linter
-        run: ruff check
+        run: npm run lint
       - name: Formatage
-        run: ruff format --check
+        run: npm run format:check
       - name: Types
-        run: mypy
+        run: npm run typecheck
 
   actionlint:
     name: actionlint
