@@ -5,12 +5,12 @@ Reference table for `/configure-project` and `/audit-practices`: which project f
 | Marker in the project | Sheets to load |
 |---|---|
 | `pyproject.toml`, `requirements*.txt`, `setup.py` | `python` |
-| `package.json` with the `typescript` dependency, or a `tsconfig.json` | `typescript` (in addition to the sheets below) |
+| `package.json` (JavaScript or TypeScript), or a `tsconfig.json` | `typescript`, the base sheet of every npm project, in addition to the sheets below (in plain JavaScript, skip its bullets on the TypeScript configuration and types) |
 | `package.json` with `@angular/core` | `angular` (+ `versions/<major>.md`) |
 | `package.json` with `next` | `nextjs` (+ `versions/<major>.md`) |
 | `package.json` with `react` and `vite` (without `next`) | `react-vite` |
 | `package.json` with `vue` | `vue` |
-| `*.csproj`, `*.sln` | `csharp-dotnet` |
+| `*.csproj`, `*.sln`, `*.slnx` | `csharp-dotnet` |
 | `pom.xml`, `build.gradle`, `build.gradle.kts` with Spring | `java-spring` |
 | `go.mod` | `go` |
 | `Cargo.toml` | `rust` |

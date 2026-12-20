@@ -1,14 +1,21 @@
 ---
 stack: rust
 sources:
-  - https://doc.rust-lang.org/cargo/
-  - https://doc.rust-lang.org/clippy/
-  - https://rust-lang.github.io/rustfmt/
+  - https://doc.rust-lang.org/cargo/guide/cargo-toml-vs-cargo-lock.html
+  - https://doc.rust-lang.org/cargo/commands/cargo-add.html
+  - https://doc.rust-lang.org/cargo/commands/cargo-test.html
+  - https://doc.rust-lang.org/cargo/reference/config.html
+  - https://doc.rust-lang.org/cargo/CHANGELOG.html
+  - https://github.com/rust-lang/rustfmt/blob/master/README.md
+  - https://doc.rust-lang.org/clippy/configuration.html
   - https://doc.rust-lang.org/clippy/usage.html
+  - https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html
+  - https://doc.rust-lang.org/book/ch04-03-slices.html
+  - https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html
   - https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html
-  - https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html
   - https://doc.rust-lang.org/book/ch11-03-test-organization.html
-last_verified: 2026-11-28
+  - https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html
+last_verified: 2026-12-20
 ---
 ## Defaults (new project)
 - Package manager: `cargo` (`cargo add`, `Cargo.lock` committed when in doubt)
@@ -16,9 +23,9 @@ last_verified: 2026-11-28
 - Tests: `cargo test --workspace`
 
 ## Practices
-- [tool] Before wrapping up, run fmt, clippy and the tests on the whole workspace (`--workspace`), failing on warnings (Cargo 1.97+: `build.warnings = "deny"`; before that: `-D warnings`, which invalidates build caches).
-- [judgment] Commit `Cargo.lock` when in doubt (deterministic builds); use `cargo add` rather than editing versions by hand.
+- [tool] Before wrapping up, run `cargo fmt`, `cargo clippy` and `cargo test --workspace`, failing on warnings: `build.warnings = "deny"` (Cargo 1.97+); before that `cargo clippy -- -Dwarnings`, which invalidates build caches.
+- [judgment] When in doubt, commit `Cargo.lock`; add dependencies with `cargo add` rather than editing `Cargo.toml` versions by hand.
 - [judgment] Return `Result` by default and propagate with `?`; `.unwrap()` and `.expect()` are acceptable in tests and prototypes, otherwise only for errors proven impossible (explain why in the `expect` message).
-- [judgment] Keep `unsafe` blocks small, wrap them in a safe abstraction and document each with a `// SAFETY:` comment.
-- [judgment] Prefer borrowing (`&T`, `&str`, `&[T]`) over taking ownership or cloning, unless ownership is needed.
-- [judgment] Unit tests in `#[cfg(test)] mod tests` next to the code, integration tests under `tests/`.
+- [judgment] Keep `unsafe` blocks small, wrap them in a safe abstraction and explain each unsafe operation with a `// SAFETY:` comment.
+- [judgment] Pass references (`&T`, `&str`) to functions that only read a value, rather than taking ownership; prefer `&str` over `&String` in signatures.
+- [judgment] Unit tests in a `tests` module annotated `#[cfg(test)]` in the same file as the code, integration tests in the top-level `tests/` directory.
