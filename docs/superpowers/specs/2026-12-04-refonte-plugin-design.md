@@ -128,7 +128,7 @@ derniere_verification: 2026-11-28
 
 Appel manuel uniquement (`disable-model-invocation: true`). Étapes :
 1. **Lire le projet** : manifestes, CI, README, structure ; noter les vraies commandes (test, lint, build, verify), les versions de stack, et l'existant (`CLAUDE.md`, `.claude/`, linter, hooks).
-2. **Interview** : au plus 4 questions, une à la fois, pré-remplies depuis le code : but et utilisateurs, règles métier à ne jamais enfreindre, contraintes (données sensibles, déploiement), vocabulaire trompeur. Ne rien inventer ; pas de secret dans les réponses.
+2. **Interview** (plafond de 4 questions remplacé le 2026-12-20 par « seulement ce que le code ne dit pas ») : une à la fois, pré-remplies depuis le code : but et utilisateurs, règles métier à ne jamais enfreindre, contraintes (données sensibles, déploiement), vocabulaire trompeur. Ne rien inventer ; pas de secret dans les réponses.
 3. **Écrire** (après aperçu et accord) :
    - `CLAUDE.md` court (cible < 60 lignes) : commandes, pièges, règles non négociables, décisions non visibles dans le code, `@.claude/context/projet.md`. Pas de pratiques génériques, pas de description d'architecture que le code montre.
    - `.claude/context/projet.md` : le contexte métier de l'interview.

@@ -12,16 +12,16 @@ You compare the project's code with the kit's practice sheets, you return a prio
 
 `$ARGUMENTS` starting with `diff` reviews only the changes, for a reviewer (a person or a subagent of any workflow) to call at the end of a task or feature. Without it, run the full audit below.
 
-- **Scope**: `git diff <ref>` plus the untracked files; `<ref>` defaults to the merge-base with the main branch, else `HEAD`. Load the sheets of the stacks the changed files belong to (step 1, items 1 to 3) and the relevant general sheets.
+- **Scope**: `git diff <ref>` plus the untracked files; `<ref>` defaults to the merge-base with the main branch, else `HEAD`. Load the sheets of the stacks the changed files belong to (step 1, items 1 to 3; in item 2, report an old sheet in one line instead of proposing `/update-practices`) and the relevant general sheets. If the changed files include `.github/workflows/` or `.gitlab-ci.yml`, also load the CI sheet of the platform they belong to.
 - **Check**: each `[judgment]` practice against the changed lines only; a gap outside the changes is not reported. The `[tool]` practices are the linter's job. Each gap gives `file:line`, the practice, its source and a severity (Critical, Important, Minor); an observation outside the sheets has no severity.
-- **Output**: a summary in the conversation, Critical and Important first, each with the fix to make. "No gap" is a valid, short answer, but on an empty diff say "no changes since <ref>", not "no gap". On the main branch, pass the base commit of the task (`diff <sha>`): the default reference is then `HEAD` and the diff is empty. On a large diff, delegate the search to `superdev-kit:practices-explorer`.
+- **Output**: a summary in the conversation, Critical and Important first, each with the fix to make. "No gap" is a valid, short answer, but on an empty diff say "no changes since <ref>", not "no gap". On the main branch, pass the base commit of the task (`diff <sha>`): the default reference is then `HEAD` and the diff is empty. On a large diff, delegate the search to `superdev-kit:practices-explorer` if you can launch agents; otherwise search inline and say the review covers a sample.
 - **In diff mode, write nothing and ask nothing**: no report, no rules file, no sheet, no cleanup proposal; a stack without a sheet is reported in one line. A subagent can call it with nobody to answer.
 
 ## Principles
 
 - No evidence, no gap: each gap cites `file:line` and a number of occurrences.
 - Invent no practice: only those of the sheets count. An observation outside the sheets goes under "Other observations", without severity.
-- The report is written without asking; any change to the project (linter, rules) needs the user's agreement.
+- (full audit) The report is written without asking; any change to the project (linter, rules) needs the user's agreement.
 
 ## Step 1: identify and load the sheets
 

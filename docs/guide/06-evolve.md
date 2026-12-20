@@ -48,7 +48,7 @@ Règles de gestion :
 
 - **Relancer `/configure-project`** après une mise à jour des fiches : il régénère les fichiers `.claude/rules/practices-*.md` dont une date a changé, avec l'avant/après, sans toucher à tes autres règles.
 - **Relire `CLAUDE.md` régulièrement** et couper : `/doctor prompt-audit` repère les instructions périmées ou contradictoires.
-- **Supprimer les règles ciblées** de `.claude/rules/` une fois le code remis à niveau : l'audit suivant les propose pour chaque écart corrigé.
+- **Supprimer les règles ciblées** de `.claude/rules/` une fois le code remis à niveau : l'audit suivant les propose pour chaque écart corrigé (celles que l'audit a écrites, pas les fichiers `practices-*` posés par `/configure-project`, qui sont régénérés).
 - **Rafraîchir les fiches de pratiques** (`/superdev-kit:update-practices`) : un audit, `npm run check` et un workflow mensuel signalent une fiche de plus de 90 jours.
 - **Garder la liste des `allow` courte** et relire `/permissions` de temps en temps.
 - **Regarder le coût** : chaque ligne chargée à chaque session se paie à chaque session.

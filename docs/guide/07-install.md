@@ -38,7 +38,8 @@ Ils s'appellent `/superdev-kit:<nom>`.
 1. Ouvre Claude Code dans le projet et lance `/superdev-kit:configure-project`. Réponds à l'interview (seulement les questions auxquelles le code ne répond pas), relis l'aperçu, accepte ou corrige.
 2. Redémarre la session pour charger les hooks, puis vérifie avec `/hooks`.
 3. Si le code est ancien, lance `/superdev-kit:audit-practices` et lis le rapport.
-4. Pour les changements, suis le cycle du chapitre 5.
+4. Sur un projet neuf, conçois l'architecture dans une session à part (la règle temporaire posée par le kit liste les sujets à trancher), puis relance `/superdev-kit:configure-project` : il reporte les décisions et pose les règles de pratiques.
+5. Pour les changements, suis le cycle du chapitre 5.
 
 ## Retirer l'ancien kit d'un projet
 

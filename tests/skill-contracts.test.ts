@@ -413,7 +413,7 @@ describe("practice rules", () => {
 
   it("brings the design decisions back into CLAUDE.md", () => {
     assert.match(text, /## Decisions/);
-    assert.match(text, /then delete `\.claude\/rules\/practices-architecture\.md`/);
+    assert.match(text, /delete `\.claude\/rules\/practices-architecture\.md`/);
   });
 
   it("never invents a decision", () => {
@@ -490,5 +490,53 @@ describe("final review fixes", () => {
     assert.match(audit, /say "no changes since <ref>", not "no gap"/);
     assert.match(audit, /On the main branch, pass the base commit of the task/);
     assert.match(read("docs/guide/05-workflow.md"), /commit de départ de la tâche/);
+  });
+});
+
+describe("minor review fixes", () => {
+  const cp = read("skills/configure-project/SKILL.md");
+  const audit = read("skills/audit-practices/SKILL.md");
+
+  it("explains what the stack sheet is read for, without 'only two purposes'", () => {
+    assert.doesNotMatch(cp, /it serves only two purposes/);
+    assert.match(cp, /its `\[judgment\]` bullets go into rules files/);
+  });
+
+  it("asks which design document when several match", () => {
+    assert.match(
+      cp,
+      /if several match or the match is unclear, ask which one is the architecture design/,
+    );
+  });
+
+  it("lists the deletion of the temporary rule in the preview", () => {
+    assert.match(cp, /list its deletion in the preview/);
+  });
+
+  it("mentions the practice rules in the description", () => {
+    const description = cp.split("\n").find((line) => line.startsWith("description:")) ?? "";
+    assert.match(description, /practice rules/);
+  });
+
+  it("diff mode: no subagent spawn, old sheet in one line, CI sheets, scoped principle", () => {
+    assert.match(
+      audit,
+      /if you can launch agents; otherwise search inline and say the review covers a sample/,
+    );
+    assert.match(audit, /report an old sheet in one line/);
+    assert.match(audit, /also load the CI sheet of the platform they belong to/);
+    assert.match(audit, /\(full audit\) The report is written without asking/);
+  });
+
+  it("guide: new-project step in chapter 7, scope of rule cleanup in chapter 6", () => {
+    assert.match(read("docs/guide/07-install.md"), /session à part/);
+    assert.match(read("docs/guide/06-evolve.md"), /pas les fichiers `practices-\*`/);
+  });
+
+  it("marks the 4-question line of the 2026-12-04 design as superseded", () => {
+    assert.match(
+      read("docs/superpowers/specs/2026-12-04-refonte-plugin-design.md"),
+      /remplacé le 2026-12-20/,
+    );
   });
 });
