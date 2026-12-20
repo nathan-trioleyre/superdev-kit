@@ -380,3 +380,39 @@ describe("update and learn", () => {
     );
   });
 });
+
+describe("practice rules", () => {
+  const text = read("skills/configure-project/SKILL.md");
+
+  it("writes the [judgment] bullets into practices-* rules files", () => {
+    assert.match(text, /\.claude\/rules\/practices-<stack>\.md/);
+    assert.match(text, /\.claude\/rules\/practices-<theme>\.md/);
+    assert.match(text, /only the `\[judgment\]` bullets/);
+    assert.match(text, /never the `dependencies` sheet/);
+  });
+
+  it("writes one file per stack", () => {
+    assert.match(text, /a single file named after the framework/);
+    assert.match(text, /`paths:` that do not overlap/);
+  });
+
+  it("never targets the whole repository", () => {
+    assert.match(text, /never `\*\*` alone/);
+  });
+
+  it("stamps each source sheet and updates only on a changed date", () => {
+    assert.match(text, /<!-- superdev-kit: /);
+    assert.match(text, /only if a `last_verified` date differs/);
+  });
+
+  it("leaves other rules files alone", () => {
+    assert.match(
+      text,
+      /never touches a file of `\.claude\/rules\/` without the `practices-` prefix/,
+    );
+    assert.match(
+      read("skills/audit-practices/SKILL.md"),
+      /`practices-\*\.md` files belong to `\/configure-project`/,
+    );
+  });
+});

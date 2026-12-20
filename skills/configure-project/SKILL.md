@@ -45,6 +45,12 @@ Show the list of files with their content first, then write them only after agre
    - add the hooks below.
 4. **Empty project**: apply the "Defaults (new project)" section of the stack's sheet (package manager, linter, formatter, tests) and tell the user.
 
+4. **Practice rules**: put the practices where every agent that writes or reviews code will see them, not only where the audit finds a gap. For each stack, write `.claude/rules/practices-<stack>.md` with the `[judgment]` bullets of the stack sheet and of the version sheets loaded for it (same loading as `/audit-practices`: the exact major and each "and later" sheet of a lower major). For each general sheet chosen from the second table of `detection.md`, write `.claude/rules/practices-<theme>.md`: only the `[judgment]` bullets, never the `[tool]` ones (the linter enforces them), never the `dependencies` sheet (it concerns CI and delivery, not writing code).
+   - **`paths:` targeted**, never `**` alone: the stack's files for a stack file (`src/app/**` for Angular, `api/**` for C#), the smallest relevant set for a general sheet (`database`: the data-access folders; `api`: controllers or routes; `security` and `tests`: the project's code and tests). A multi-stack project gets `paths:` that do not overlap; when two sheets target the same files (a framework and `typescript`), write a single file named after the framework. On an existing project the `paths:` come from the real folders; on a new project, from the folder layout the design decided (step 3, "New project").
+   - **Form**: one short line per practice, condensed without changing its meaning or the name of its tool or rule, written in the project's language; no bullet is dropped silently. If a file would load more than about 40 lines for the same code file, say so in the preview and propose narrower `paths:`: this is a guideline, not a hard limit.
+   - **Stamp**: the first line is an HTML comment (removed at load time) that lists each source sheet with its date, for example `<!-- superdev-kit: practices/angular/practices.md 2026-12-20, practices/angular/versions/22.md 2026-12-20 -->`.
+   - The kit owns the `practices-` files only: it never touches a file of `.claude/rules/` without the `practices-` prefix, whoever wrote it.
+
 ### Proposed hooks
 
 Each hook must work for every member of the team (Linux, macOS, WSL, Git Bash, native Windows). The kit therefore provides **reference scripts** in Node, which is the same command (`node`) on every platform: `${CLAUDE_SKILL_DIR}/templates/hooks/format-file.mjs`, `${CLAUDE_SKILL_DIR}/templates/hooks/verify.mjs` and `${CLAUDE_SKILL_DIR}/templates/hooks/handover.mjs`. Copy them **as they are** into `.claude/hooks/` (the project then has no dependency on the plugin); the command to run is passed as arguments, nothing needs editing in the script. The only requirement is Node on the team's machines: say so, and if a project cannot have it, propose a short script in its own runtime that does the same. Running `/configure-project` again offers to update them if the template changed.
@@ -82,6 +88,8 @@ A hook runs in the current directory, which changes if Claude enters a subfolder
 ## Step 5: project that already has a configuration
 
 An existing file is never overwritten.
+
+- **`.claude/rules/practices-*.md`** (written by an earlier run): compare the dates in the stamp with the `last_verified` of the current sheets. Regenerate a file only if a `last_verified` date differs, show the before and after, and write it after agreement; otherwise propose nothing. No line-by-line comparison with the sheets: the lines are condensed. Never touches a file of `.claude/rules/` without the `practices-` prefix, including the `<stack>.md` and `general.md` files written by `/audit-practices`.
 
 - **`CLAUDE.md`**: compare section by section with the template (only in the template, only in the user's, different). Ask the conflict questions one at a time, then propose a merge that keeps the existing content. Remove content only if the user asks.
 - **`.claude/settings.json`**: additive merge of the `allow`, `deny` and `hooks` lists. Save the old file as `settings.json.bak` before changing it, remove no existing rule, and delete the `.bak` once the user has checked the result.

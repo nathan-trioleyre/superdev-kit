@@ -93,6 +93,8 @@ Propose, with agreement for each change:
   ```
 - **Practice already followed**: nothing. Claude sees it in the code.
 
+The `practices-*.md` files belong to `/configure-project`: the audit neither writes nor deletes them. Its own rules stay in `<stack>.md` and `general.md`.
+
 **Multi-stack project**: one rules file per stack, with `paths:` that do not overlap (for example `src/app/**` for Angular and `api/**` for C#). When two sheets target the same files (a framework and `typescript`, for example Angular and TypeScript), write a single rules file, named after the framework, that covers both. The `[judgment]` practices of the general sheets (`security`, `database`…) go in `.claude/rules/general.md`, with `paths:` limited to the files concerned.
 
 ## Step 5: what comes next
