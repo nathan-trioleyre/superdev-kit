@@ -44,7 +44,7 @@ Le dossier [docs/guide/](docs/guide/) explique comment préparer et faire évolu
 
 ## Enrichir la bibliothèque
 
-Ouvre une session dans ce dépôt et lance `/superdev-kit:update-practices <stack>` (ou le chemin d'une fiche écrite dans un autre projet). Aucune fiche n'entre sans source officielle ni sans ton accord. Avant de commiter : `npm run verify`.
+Ouvre une session dans ce dépôt et lance `/superdev-kit:update-practices <stack>` (ou le chemin d'une fiche écrite dans un autre projet). Aucune fiche n'entre sans source officielle : avant l'enregistrement, un agent neuf, qui ne l'a pas écrite, vérifie chaque puce contre ses sources. Avant de commiter : `npm run verify`.
 
 ## Langues
 

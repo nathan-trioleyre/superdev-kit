@@ -335,6 +335,23 @@ describe("kit writing rule", () => {
   });
 });
 
+describe("independent verification of sheets", () => {
+  it("has a read-only verifier agent", () => {
+    const agent = read("agents/practices-verifier.md");
+    assert.match(agent, /^tools: Read, WebFetch$/m);
+    assert.doesNotMatch(agent, /^tools:.*\b(Edit|Write|Bash)\b/m);
+  });
+
+  it("requires it before saving a sheet, in the writing rule", () => {
+    assert.match(writingRule(), /superdev-kit:practices-verifier/);
+    assert.match(writingRule(), /did not write the sheet/);
+  });
+
+  it("no longer waits for a line-by-line agreement in update", () => {
+    assert.doesNotMatch(read("skills/update-practices/SKILL.md"), /without the user's agreement/);
+  });
+});
+
 describe("update and learn", () => {
   it("reads the plugin library outside the kit in update", () => {
     assert.ok(

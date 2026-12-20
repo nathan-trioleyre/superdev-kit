@@ -11,7 +11,7 @@ The library is in `practices/`: one sheet per stack (`practices/<stack>/practice
 
 ## Rules
 
-- Never a sheet without a source or without the user's agreement. Keep only findings confirmed by an official source; without reliable confirmation, change nothing.
+- Never a sheet without an official source, and never saved before the independent verification of the writing rule (a fresh `superdev-kit:practices-verifier` agent confirms each bullet). Keep only findings confirmed by an official source; without reliable confirmation, change nothing.
 - Write nothing into the installed plugin's folder: see the writing rule below.
 - Sheets are written in English (they are read by Claude); the guide, README and changelog stay in French.
 
@@ -33,17 +33,17 @@ For each targeted sheet:
 
 **Sheet that comes from another project** (`docs/practice-sheet-<stack>.md`): reopen its sources to check each claim, check the format, then merge it with the stack's existing sheet, or create the sheet if it does not exist.
 
-**Lessons that come from another project** (`docs/lessons-for-the-kit.md`, written by `/learn`): for each lesson, check its sources, propose its destination (practice sheet, `CLAUDE.md` template or guide) and write it in the kit after agreement.
+**Lessons that come from another project** (`docs/lessons-for-the-kit.md`, written by `/learn`): for each lesson, check its sources, propose its destination (practice sheet, `CLAUDE.md` template or guide) and write it in the kit after the independent verification.
 
 **Stack without a sheet**: search the official documentation, then write the sheet in the format below.
 
-## Step 3: propose, never impose
+## Step 3: verify independently
 
-Present the changes line by line: **added, modified or removed**, the reason in one sentence, and the source (URL). If there is nothing to change, say so: the only update is then the verification date. The user can accept only part of it.
+List the changes line by line: **added, modified or removed**, the reason in one sentence, and the source (URL). Then run the independent verification of the writing rule on the resulting sheet, and drop or rewrite what it does not confirm. If there is nothing to change, say so: the only update is then the verification date. The user sees the summary and can still refuse a change, but no line-by-line agreement is awaited.
 
 ## Step 4: write
 
-After agreement, apply the writing rule, set `last_verified` to today's date, add the new sources, then, in the kit's repository, run `npm run check` and fix what it reports.
+Once the verification passes, apply the writing rule, set `last_verified` to today's date, add the new sources, then, in the kit's repository, run `npm run check` and fix what it reports.
 
 ## Sheet format
 

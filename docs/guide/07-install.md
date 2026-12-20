@@ -60,7 +60,7 @@ Un projet configuré par l'ancien moteur (`claude-devkit` avec `apply.py`) garde
 
 ## Contribuer à la bibliothèque
 
-Dans le dépôt du kit : `npm run verify` lance tout (lint, formatage, types, tests, cohérence) ; `npm run check` contrôle seul les fiches, les skills, les manifestes et le journal, et `npm run check:links` ouvre chaque source des fiches et du guide. Chaque fiche porte ses sources et sa date de vérification ; rien n'entre sans source.
+Dans le dépôt du kit : `npm run verify` lance tout (lint, formatage, types, tests, cohérence) ; `npm run check` contrôle seul les fiches, les skills, les manifestes et le journal, et `npm run check:links` ouvre chaque source des fiches et du guide. Chaque fiche porte ses sources et sa date de vérification ; rien n'entre sans source, ni sans la vérification d'un agent neuf (`practices-verifier`) qui ne l'a pas écrite.
 
 ## Sources
 

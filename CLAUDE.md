@@ -13,7 +13,7 @@ Plugin Claude Code (`/superdev-kit:<skill>`) : configuration de projet, audit de
 ## Règles
 - Langues : ce que Claude lit est en **anglais** (corps des `SKILL.md`, fiches de pratiques, modèles de `CLAUDE.md`, règle d'écriture, agents, messages des scripts de hooks) ; ce que lisent les humains reste en **français** (README, CHANGELOG, guide, conception et plans). Le code est en anglais (identifiants, commentaires, docstrings, noms de tests, de fichiers et de dossiers, clés JSON et YAML, noms d'événements de hook) ; seuls les messages affichés par `tools/check.ts` restent en français. Les noms des skills, fichiers et dossiers sont en anglais (`/configure-project`, `practices/`, `templates/`).
 - Une fiche de pratiques (`practices/<stack>/practices.md`) a un frontmatter (`stack`, `sources`, `last_verified`), une section `## Defaults (new project)` de 3 à 5 puces et une section `## Practices` de 20 puces au plus, chacune étiquetée `[tool]` ou `[judgment]`. Détails dans la conception.
-- Jamais de fiche sans source officielle ni sans l'accord de Nathan ; `last_verified` ne change qu'après une vraie relecture des sources.
+- Jamais de fiche sans source officielle ; avant d'enregistrer une fiche, un sous-agent neuf (`practices-verifier`, qui ne l'a pas écrite) vérifie chaque puce contre ses sources, et seul ce qu'il confirme est enregistré (voir `docs/kit-writing-rule.md`). Nathan ne relit pas ligne à ligne : il voit le résumé. `last_verified` ne change qu'après cette vérification.
 - `SKILL.md` : moins de 500 lignes, cas d'usage au début de la description.
 - Les hooks posés dans un projet ne dépendent jamais du plugin.
 - Chaque publication incrémente `version` dans `.claude-plugin/plugin.json`.
