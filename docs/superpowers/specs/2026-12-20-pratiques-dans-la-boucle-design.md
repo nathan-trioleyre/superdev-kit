@@ -1,6 +1,6 @@
 # Les bonnes pratiques dans la boucle de développement — conception
 
-Date : 2026-12-20. Statut : à valider par Nathan. Taille : projet (trois parties liées).
+Date : 2026-12-20. Statut : validé par Nathan (2026-12-20). Taille : projet (trois parties liées).
 
 ## Intention et pourquoi
 
@@ -13,7 +13,8 @@ Le cycle visé par Nathan : conception de l'architecture et de toutes les probl�
 ## Objectifs
 
 - **A. Pratiques en règles dès la configuration.** `/configure-project` écrit dans `.claude/rules/` les puces `[judgment]` des fiches qui concernent le projet, ciblées par dossier, pour tout projet (neuf ou existant), et pas seulement celles que le code contredit.
-- **B. Décisions d'architecture avant le premier code.** Sur un projet neuf (ou presque vide), `/configure-project` parcourt les fiches comme une liste de questions d'architecture et écrit les décisions prises dans `## Decisions` de `CLAUDE.md`.
+- **B. Les sujets d'architecture tranchés avant le premier code, et récupérés.** Le kit ne conçoit pas l'architecture : elle se fait dans une session de conception, avec le workflow de l'utilisateur. Sur un projet neuf, `/configure-project` pose une règle temporaire, chargée dans toute session, qui liste les sujets que la conception doit trancher (tirés des fiches). Relancé une fois la conception écrite, il en reporte les décisions dans `## Decisions` de `CLAUDE.md`, pose les règles A sur les dossiers prévus et retire la règle temporaire.
+- **D. Interview sans plafond fixe.** La limite de 4 questions de `/configure-project` est remplacée par un principe : une question n'est posée que si le code ne donne pas la réponse et si elle change un fichier écrit ; une à la fois, pré-remplie.
 - **C. Relecture d'un diff contre les pratiques.** `/audit-practices` accepte une portée « diff » (les changements depuis une référence git) et relit ces seuls changements contre les fiches, avec preuves, sans écrire de rapport par défaut. Toute session ou tout sous-agent (le relecteur d'un workflow) peut l'appeler.
 
 ## Non-objectifs
@@ -43,13 +44,19 @@ Le cycle visé par Nathan : conception de l'architecture et de toutes les probl�
 
 1. **A seule** (règles posées à la configuration) : automatique et indépendante du workflow, mais inutile pendant la conception d'un projet vide (aucun fichier, donc aucune règle ciblée chargée) et sans relecture explicite.
 2. **B seule** (décisions d'architecture) : peu de contexte, choix propres au projet, mais ne descend pas au détail de la stack pendant l'écriture.
+
+Pour B, deux formes ont été comparées : (a) `/configure-project` propose lui-même un bloc de décisions pré-remplies d'après l'interview et les fiches ; (b) la conception se fait dans une session à part, et le kit fournit la liste des sujets puis récupère les décisions. Nathan a retenu (b) : avec (a), les réponses seraient surtout génériques (déjà couvertes par A), et les vrais choix d'architecture demandent une vraie discussion, qui n'est pas le rôle d'un kit de configuration.
 3. **A + B + C (retenue par Nathan)** : B fixe l'architecture avant le premier code ; A garde les pratiques de stack sous les yeux de tout agent qui écrit ou relit ; C donne une relecture explicite, pratique par pratique, avec preuves, appelée à la demande (aucun coût tant qu'on ne l'appelle pas). Nathan a choisi d'inclure C dès maintenant, parce qu'un relecteur qui a les règles sous les yeux ne les passe pas forcément toutes en revue.
 
 ## Conception
 
-### Ordre des étapes dans `/configure-project` (décision de Claude)
+### Ordre des étapes sur un projet neuf
 
-Projet neuf : interview (dont la stack et le genre d'application, puisque aucun manifeste ne les montre encore) → B (décisions d'architecture, dont l'organisation des dossiers) → A (règles, dont les `paths:` découlent des dossiers décidés en B) → écriture des fichiers. Projet existant : lecture du code → interview → A (`paths:` tirés des dossiers réels). Aucune seconde passe automatique : si l'organisation change plus tard, relancer `/configure-project` met les `paths:` à jour.
+1. **Premier `/configure-project`** : lecture, interview (la stack et le genre d'application, puisqu'aucun manifeste ne les montre encore), harnais et outillage par défaut de la fiche, et la **règle temporaire** de B.
+2. **Session de conception**, hors du kit, avec n'importe quel workflow : la règle temporaire est dans son contexte, elle produit un document de conception.
+3. **`/configure-project` relancé** : il trouve le document de conception, en reporte les décisions (B), pose les règles A avec des `paths:` tirés de l'organisation des dossiers décidée, et retire la règle temporaire.
+
+Projet existant : lecture du code → interview → A (`paths:` tirés des dossiers réels). Si l'organisation change plus tard, relancer `/configure-project` met les `paths:` à jour.
 
 ### A. Règles de pratiques posées par `/configure-project`
 
@@ -61,11 +68,17 @@ Projet neuf : interview (dont la stack et le genre d'application, puisque aucun 
 - **Forme** : en tête un commentaire HTML (retiré du contexte au chargement) qui liste chaque fiche source avec son `last_verified` (par exemple `<!-- superdev-kit: practices/angular/practices.md 2026-12-20, practices/angular/versions/22.md 2026-12-20 -->`).
 - **Mise à jour (décision de Claude)** : relancer `/configure-project` compare ce commentaire aux fiches actuelles ; si une date a changé, il régénère le fichier et montre l'avant/après, sinon il ne propose rien. Pas de comparaison ligne à ligne avec les fiches (les puces sont condensées et parfois traduites).
 
-### B. Décisions d'architecture (projet neuf)
+### B. Les sujets d'architecture : règle temporaire, puis décisions
 
-- **Quand** : dans `/configure-project`, sur un projet neuf, c'est-à-dire sans code métier : un squelette produit par un générateur (`ng new`, `create-next-app`, `dotnet new`…) compte comme neuf. Claude le dit dans l'interview (« projet neuf : je propose de fixer l'architecture ») et l'utilisateur peut refuser ; sur un projet existant, il peut aussi demander B explicitement pour écrire des décisions que le code ne montre pas (décision de Claude).
-- **Comment** : Claude parcourt les fiches générales retenues et la fiche de stack, et en tire les questions d'architecture que le code ne peut pas encore trancher : stratégie de gestion des erreurs (et format des erreurs d'API, RFC 9457 si une API est exposée), découpe et organisation des dossiers, validation aux frontières, accès aux données et transactions, configuration et secrets, journaux (structurés, niveaux), stratégie de tests (quels niveaux, ce qui a des tests d'intégration), authentification et autorisation si besoin. Il propose pour chacune une réponse pré-remplie d'après les fiches et la stack, en **un seul bloc** que l'utilisateur corrige ou valide : ce bloc compte comme une question de l'interview (4 au plus au total).
-- **Où** : `## Decisions` de `CLAUDE.md` (section déjà présente dans le modèle), une ligne par décision (environ 10 lignes au plus), avec le pourquoi en quelques mots quand il n'est pas évident. C'est lu par toute session et tout sous-agent (hors Explore et Plan), donc par la conception, le plan et la relecture de n'importe quel workflow.
+- **Projet neuf** : un projet sans code métier ; un squelette produit par un générateur (`ng new`, `create-next-app`, `dotnet new`…) compte comme neuf. `/configure-project` le dit et l'utilisateur peut refuser B.
+- **Règle temporaire** : `.claude/rules/practices-architecture.md`, **sans `paths:`** (chargée dans toute session et tout sous-agent ordinaire, puisqu'il n'y a pas encore de fichier de code). Elle dit, en quelques lignes : avant d'écrire le code applicatif, le document de conception tranche les sujets suivants, puis `/superdev-kit:configure-project` est relancé. Les sujets sont tirés des fiches générales et de stack qui concernent le projet : stratégie de gestion des erreurs (et format des erreurs d'API, RFC 9457, si une API est exposée), découpe et organisation des dossiers, validation aux frontières, accès aux données et transactions, configuration et secrets, journaux, stratégie de tests, authentification et autorisation si besoin. Un sujet sans objet pour le projet n'y figure pas. Le kit ne propose pas de réponse : la conception décide.
+- **Récupération** : relancé, `/configure-project` cherche le document de conception (dans `docs/`, ou le chemin que l'utilisateur donne), en tire une ligne par décision qui répond à un sujet de la règle (environ 10 lignes au plus, avec le pourquoi en quelques mots quand il n'est pas évident) et l'écrit dans `## Decisions` de `CLAUDE.md` (section déjà présente dans le modèle), avec aperçu et accord. Un sujet que la conception n'a pas tranché est signalé, pas inventé. La règle temporaire est alors supprimée.
+- **Lu par qui** : `CLAUDE.md` est lu par toute session et tout sous-agent (hors Explore et Plan), donc par le plan, le développement et la relecture de n'importe quel workflow.
+- **Projet existant** : pas de règle temporaire (l'architecture est dans le code ; l'audit compare). L'utilisateur peut quand même donner un document de conception pour en reporter les décisions.
+
+### D. Interview sans plafond fixe
+
+L'étape 2 de `/configure-project` ne limite plus l'interview à 4 questions. Une question n'est posée que si le code ne donne pas la réponse et si la réponse change un fichier écrit (`CLAUDE.md`, contexte métier, règles) ; une à la fois, pré-remplie ; l'utilisateur peut passer. L'éditeur n'est demandé que s'il n'est pas détecté.
 
 ### C. Relecture d'un diff : `/audit-practices diff [<ref>]`
 
@@ -86,5 +99,6 @@ Projet neuf : interview (dont la stack et le genre d'application, puisque aucun 
 
 - La rédaction exacte des étapes dans `configure-project` et `audit-practices` (sous 500 lignes chacun).
 - La façon de condenser une puce en une ligne courte, tant que le sens et le nom de l'outil ou de la règle restent.
-- Les tests de contrat qui protègent ces comportements (fichiers `practices-*.md` et leur commentaire de sources, mode `diff` en lecture seule, `## Decisions`, ordre des étapes).
+- Les tests de contrat qui protègent ces comportements (fichiers `practices-*.md` et leur commentaire de sources, règle temporaire sans `paths:`, mode `diff` en lecture seule, `## Decisions`, plus de plafond de 4 questions).
+- La façon de reconnaître le document de conception (nom, emplacement) et de demander son chemin s'il n'est pas trouvé.
 - Le découpage en commits, un changement logique par commit, et l'incrément de version.
