@@ -421,6 +421,10 @@ describe("practice rules", () => {
     assert.match(text, /ask for its path/);
   });
 
+  it("tells where to plug the diff review in any workflow", () => {
+    assert.match(read("docs/guide/05-workflow.md"), /audit-practices diff/);
+  });
+
   it("leaves other rules files alone", () => {
     assert.match(
       text,

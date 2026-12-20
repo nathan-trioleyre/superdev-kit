@@ -6,8 +6,8 @@ Un plugin Claude Code qui prépare n'importe quel projet pour travailler avec Cl
 
 | Skill | Rôle |
 |---|---|
-| `/superdev-kit:configure-project` | lit le projet, ne pose que les questions auxquelles le code ne répond pas, écrit un `CLAUDE.md` court et le contexte métier, pose les permissions et hooks de base, propose le linter de la stack, aligne l'éditeur et la CI sur ses règles |
-| `/superdev-kit:audit-practices` | compare le projet à la bibliothèque de pratiques (stack, version, principes généraux) et écrit un rapport d'écarts priorisé, avec preuves |
+| `/superdev-kit:configure-project` | lit le projet, ne pose que les questions auxquelles le code ne répond pas, écrit un `CLAUDE.md` court et le contexte métier, pose les pratiques de la stack en règles ciblées (et sur un projet neuf, la liste des sujets d'architecture à trancher), pose les permissions et hooks de base, propose le linter de la stack, aligne l'éditeur et la CI sur ses règles |
+| `/superdev-kit:audit-practices` | compare le projet à la bibliothèque de pratiques (stack, version, principes généraux) et écrit un rapport d'écarts priorisé, avec preuves ; `diff` relit seulement les changements d'une tâche ou d'une branche, sans rien écrire |
 | `/superdev-kit:update-practices` | relit les sources officielles pour rafraîchir ou créer une fiche de pratiques |
 | `/superdev-kit:learn` | remonte dans le kit une leçon durable apprise sur un projet |
 | `/superdev-kit:commit` | un commit propre, vérifié, selon les conventions du projet |

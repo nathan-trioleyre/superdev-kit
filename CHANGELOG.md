@@ -1,5 +1,16 @@
 # Journal des changements
 
+## 2.5.0 : 2026-12-20
+
+### Ajouté
+- `/configure-project` pose les pratiques `[judgment]` de la stack et des principes généraux en règles ciblées `.claude/rules/practices-*.md` (au lieu de ne charger que les écarts trouvés par l'audit) : elles sont sous les yeux de tout agent qui écrit ou relit du code, quel que soit le workflow. Elles sont régénérées quand une fiche change ; les autres règles du projet ne sont jamais touchées.
+- Sur un projet neuf, une règle temporaire liste les sujets d'architecture que la conception doit trancher ; relancé, `/configure-project` reporte les décisions du document de conception dans `## Decisions` de `CLAUDE.md` et la retire.
+- `/audit-practices diff [<ref>]` : relecture des seuls changements contre les fiches, en lecture seule, appelable par le relecteur de n'importe quel workflow.
+
+### Changé
+- L'interview de `/configure-project` n'est plus limitée à 4 questions : seulement ce que le code ne dit pas et qui change un fichier écrit.
+- Guide : chapitres 2, 5, 6 et 7 complétés ; anti-objectif de la conception d'origine précisé.
+
 ## 2.4.0 : 2026-12-20
 
 ### Corrigé

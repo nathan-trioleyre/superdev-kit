@@ -43,7 +43,7 @@ Le kit passe entièrement en français.
 ## Anti-objectifs (échec même si « ça marche »)
 
 - Un CLAUDE.md généré qui dépasse ~60 lignes ou recopie des pratiques génériques que Claude connaît déjà ou que le linter impose.
-- Des pratiques chargées à chaque session alors que le projet les respecte déjà.
+- Des pratiques chargées à chaque session alors qu'elles ne servent pas : les pratiques `[judgment]` ne se chargent que lorsqu'un fichier de la stack est lu ou modifié, condensées, et jamais les `[tool]` (modifié le 2026-12-20, voir la conception « les pratiques dans la boucle »).
 - Une fiche de pratiques non sourcée ou inventée ; une fiche enregistrée sans l'accord de Nathan.
 - Un kit qui redevient un moteur : si une étape demande plus qu'un petit script, c'est que Claude doit la faire en lisant, pas du code.
 - Présenter les règles `deny` ou les hooks comme une frontière de sécurité.

@@ -27,7 +27,7 @@ Ils s'appellent `/superdev-kit:<nom>`.
 | Skill | Quand |
 |---|---|
 | `configure-project` | en arrivant sur un projet, neuf ou existant |
-| `audit-practices` | pour remettre d'aplomb un projet ancien ou hétérogène |
+| `audit-practices` | pour remettre d'aplomb un projet ancien ou hétérogène, ou (`diff`) pour relire les changements d'une tâche avant de les fusionner |
 | `update-practices` | pour rafraîchir une fiche, en créer une ou en intégrer une |
 | `learn` | pour remonter dans le kit une leçon apprise sur un projet |
 | `commit` | pour un commit propre selon les conventions du projet |

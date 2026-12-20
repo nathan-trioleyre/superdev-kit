@@ -57,6 +57,10 @@ Claude peut noter lui-même ce qu'il apprend (tes préférences, tes corrections
 
 Elle est partagée entre les worktrees d'un même dépôt, n'est pas chargée dans les sous-agents, et `/memory` permet de la consulter ou de la désactiver.
 
+## Les règles de pratiques posées par le kit
+
+`/configure-project` écrit dans `.claude/rules/` des fichiers `practices-<stack>.md` et `practices-<thème>.md` : les pratiques `[judgment]` de la stack et des principes généraux (erreurs, sécurité, base de données, tests…), une ligne courte chacune, ciblées par `paths:`. Elles ne se chargent que lorsqu'un agent lit ou modifie un fichier concerné, qu'il écrive ou qu'il relise : le contexte reste léger et la pratique est sous ses yeux au bon moment. Les pratiques `[tool]` n'y sont pas : le linter les applique. Le kit ne touche jamais aux autres fichiers de ce dossier ; relancer `/configure-project` régénère les siens quand une fiche a changé.
+
 ## Aucune garantie
 
 `CLAUDE.md` et la mémoire ne sont pas une configuration imposée. Pour qu'une règle soit appliquée à coup sûr, passe au chapitre 3 (hooks et règles `deny`).

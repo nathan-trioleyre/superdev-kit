@@ -39,6 +39,16 @@ Les équipes d'Anthropic décrivent les mêmes habitudes : planifier d'abord (pa
 | `claude --continue`, `--resume` | reprendre une session |
 | `/handover` (ce kit) | écrire l'état du travail avant `/clear` |
 
+## Brancher les bonnes pratiques du kit, quel que soit le workflow
+
+| Moment | Ce que fait le kit |
+|---|---|
+| Projet neuf, avant la conception | `/configure-project` pose une règle temporaire qui liste les sujets d'architecture à trancher (erreurs, découpe, validation, données, secrets, logs, tests) |
+| Conception | tu conçois dans une session à part, avec le workflow de ton choix ; la règle temporaire est dans son contexte |
+| Après la conception | tu relances `/configure-project` : les décisions vont dans `## Decisions` de `CLAUDE.md`, les règles de pratiques sont posées sur les dossiers prévus |
+| Développement | les règles `practices-*` se chargent quand un agent touche les fichiers concernés |
+| Relecture | le relecteur de chaque tâche, ou toi à la fin d'une fonctionnalité, lance `/superdev-kit:audit-practices diff` : relecture des seuls changements contre les fiches, avec preuves, sans rien écrire |
+
 ## Les habitudes qui paient
 
 - **Donne un contrôle vrai/faux.** Les skills de Superpowers s'appuient sur les tests ; la commande « vérifier » du `CLAUDE.md` fait la même chose pour tout le projet.
