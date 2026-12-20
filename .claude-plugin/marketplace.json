@@ -1,5 +1,6 @@
 {
   "name": "superdev-kit",
+  "description": "Prépare Claude Code pour n'importe quel projet : configuration, audit des bonnes pratiques officielles, guide.",
   "owner": {
     "name": "Nathan Trioleyre"
   },

@@ -37,7 +37,7 @@ Les équipes d'Anthropic décrivent les mêmes habitudes : planifier d'abord (pa
 | `/rewind` (ou `Esc` deux fois) | revenir en arrière sur le code et la conversation |
 | `claude --worktree <nom>` | une copie de travail par tâche, pour les sessions parallèles |
 | `claude --continue`, `--resume` | reprendre une session |
-| `/passation` (ce kit) | écrire l'état du travail avant `/clear` |
+| `/handover` (ce kit) | écrire l'état du travail avant `/clear` |
 
 ## Les habitudes qui paient
 

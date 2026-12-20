@@ -41,7 +41,7 @@ La page « best practices » de Claude Code distingue quatre situations, chacune
 
 | Situation | Remède | Dans ce kit |
 |---|---|---|
-| Claude a construit la mauvaise chose ou ignore un fait | lui dire ce qu'il ne voit pas | `CLAUDE.md`, `.claude/context/projet.md` |
+| Claude a construit la mauvaise chose ou ignore un fait | lui dire ce qu'il ne voit pas | `CLAUDE.md`, `.claude/context/project.md` |
 | Claude dit « terminé » à tort | lui donner un contrôle vrai/faux | commande « vérifier », hook `Stop` |
 | Quelque chose ne doit jamais (ou toujours) arriver | l'imposer | règles `deny`, hooks |
 | Le résultat est juste mais trop lent ou trop cher | changer un réglage par défaut | effort, modèle des sous-agents |

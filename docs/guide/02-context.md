@@ -34,8 +34,8 @@ Les fichiers sont **concaténés**, pas remplacés. Ceux des dossiers parents se
 
 ## Importer et découper
 
-- **`@chemin/du/fichier`** dans `CLAUDE.md` importe un fichier (chemin relatif au fichier qui importe, quatre niveaux au plus). C'est pratique pour organiser, mais un import **ne réduit pas** le coût : le contenu est chargé quand même. Ce kit l'utilise pour `@.claude/context/projet.md`.
-- **`.claude/rules/*.md`** : des règles chargées dès le lancement, ou seulement quand Claude lit un fichier qui correspond au motif `paths:` du frontmatter. C'est ce qu'écrit `/audit-pratiques` quand le code contredit une bonne pratique :
+- **`@chemin/du/fichier`** dans `CLAUDE.md` importe un fichier (chemin relatif au fichier qui importe, quatre niveaux au plus). C'est pratique pour organiser, mais un import **ne réduit pas** le coût : le contenu est chargé quand même. Ce kit l'utilise pour `@.claude/context/project.md`.
+- **`.claude/rules/*.md`** : des règles chargées dès le lancement, ou seulement quand Claude lit un fichier qui correspond au motif `paths:` du frontmatter. C'est ce qu'écrit `/audit-practices` quand le code contredit une bonne pratique :
   ```markdown
   ---
   paths:

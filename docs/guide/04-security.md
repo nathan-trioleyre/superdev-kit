@@ -62,7 +62,7 @@ Un texte lu (page web, fichier, commentaire, résultat d'outil) peut contenir de
 
 ## Checklist de départ
 
-1. Des règles `deny` sur les secrets (fournies par `/configurer-projet`).
+1. Des règles `deny` sur les secrets (fournies par `/configure-project`).
 2. Pas de `bypassPermissions` hors conteneur.
 3. Sous Windows, une vraie isolation passe par WSL2 ou un conteneur.
 4. Des `allow` précis, jamais larges.

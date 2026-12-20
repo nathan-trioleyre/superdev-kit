@@ -8,7 +8,7 @@ Claude Code offre plusieurs briques. Les confondre est la première source de br
 |---|---|---|---|
 | `CLAUDE.md` | des faits toujours utiles | non | « les tests se lancent avec `uv run pytest` » |
 | Règle `.claude/rules/` avec `paths:` | des faits utiles seulement dans certains dossiers | non | « dans `api/`, valider les entrées » |
-| **Skill** | une procédure ou une référence chargée à la demande | non | `/commit`, `/audit-pratiques` |
+| **Skill** | une procédure ou une référence chargée à la demande | non | `/commit`, `/audit-practices` |
 | **Sous-agent** | un travail bruyant dans un contexte isolé, ou un regard neuf | non | explorer le dépôt, relire un diff |
 | **Hook** | une action qui doit toujours se produire | oui | formater après chaque modification |
 | **Règle `deny`** | une action qui ne doit jamais se produire | oui (voir limites, chapitre 4) | lire `.env` |
@@ -48,7 +48,7 @@ Un plugin regroupe skills, agents, hooks et serveurs MCP en une unité installab
 
 ## Pourquoi ce kit ne pose pas de hook venant du plugin
 
-Les hooks et permissions du projet vivent dans le `.claude/settings.json` du projet. Ainsi le projet fonctionne chez quelqu'un qui n'a pas le plugin, et chaque projet a ses propres commandes.
+Les hooks et permissions du projet vivent dans le `.claude/settings.json` du projet. Les scripts de hooks de référence du kit (formatage du fichier modifié, vérification, note de passation) sont écrits en Node, qui s'invoque de la même façon sur tous les systèmes ; ils sont copiés tels quels dans le projet, qui ne dépend donc pas du plugin. Ainsi le projet fonctionne chez quelqu'un qui n'a pas le plugin, et chaque projet a ses propres commandes.
 
 ## Sources
 
