@@ -16,7 +16,7 @@
 <!-- What must never or always happen. A rule without exception also goes in a hook or a `deny` rule of .claude/settings.json: a line here is never guaranteed. -->
 
 ## Decisions
-<!-- The choices you cannot see in the code: why this tool, this trade-off. -->
+<!-- The choices you cannot see in the code: why this tool, this trade-off. On a new project, the decisions of the design document go here. -->
 
 ## Lessons
 <!-- Format: - [YYYY-MM-DD] Rule — Cause. To complete when Claude makes the same mistake repeatedly. -->

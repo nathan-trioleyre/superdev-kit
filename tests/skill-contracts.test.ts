@@ -405,6 +405,22 @@ describe("practice rules", () => {
     assert.match(text, /only if a `last_verified` date differs/);
   });
 
+  it("adds a temporary architecture rule on a new project", () => {
+    assert.match(text, /\.claude\/rules\/practices-architecture\.md/);
+    assert.match(text, /without `paths:`/);
+    assert.match(text, /does not propose answers: the design decides/);
+  });
+
+  it("brings the design decisions back into CLAUDE.md", () => {
+    assert.match(text, /## Decisions/);
+    assert.match(text, /then delete `\.claude\/rules\/practices-architecture\.md`/);
+  });
+
+  it("never invents a decision", () => {
+    assert.match(text, /a topic the design did not settle is reported, never invented/);
+    assert.match(text, /ask for its path/);
+  });
+
   it("leaves other rules files alone", () => {
     assert.match(
       text,
