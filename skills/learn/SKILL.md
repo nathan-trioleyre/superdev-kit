@@ -30,4 +30,4 @@ A practice without an official source does not enter a sheet: propose `/update-p
 
 ## Step 3: write
 
-After agreement, apply the writing rule, run `python tools/check.py` for a sheet, and let the user review and commit.
+After agreement, apply the writing rule, run `npm run check` for a sheet, and let the user review and commit.

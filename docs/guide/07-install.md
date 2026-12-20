@@ -42,7 +42,7 @@ Ils s'appellent `/superdev-kit:<nom>`.
 
 ## Contribuer à la bibliothèque
 
-Dans le dépôt du kit : `python -m unittest discover -s tests -v` lance les tests du vérificateur, et `python tools/check.py` contrôle les fiches, les skills et les manifestes. Chaque fiche porte ses sources et sa date de vérification ; rien n'entre sans source.
+Dans le dépôt du kit : `npm test` lance les tests du vérificateur, et `npm run check` contrôle les fiches, les skills et les manifestes. Chaque fiche porte ses sources et sa date de vérification ; rien n'entre sans source.
 
 ## Sources
 

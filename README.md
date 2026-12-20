@@ -52,7 +52,7 @@ Ce que Claude lit (skills, fiches de pratiques, modèles) est en anglais ; ce qu
 
 ## Prérequis
 
-Python 3.10 ou plus pour les outils du dépôt, Node pour les hooks de référence posés dans les projets.
+Node 22.18 ou plus, pour les outils du dépôt (`npm ci`, puis `npm run verify`) comme pour les hooks de référence posés dans les projets.
 
 ## Licence
 
@@ -60,8 +60,8 @@ MIT, voir [LICENSE](LICENSE).
 
 ## Vérifier
 
-- `python tools/check.py` : cohérence du dépôt, avec un avertissement pour les fiches de plus de 90 jours (`--stale` pour ne regarder que cela).
-- `python -m unittest discover -s tests -v` : tests du vérificateur, des hooks de référence et des contrats des skills.
+- `npm run check` : cohérence du dépôt, avec un avertissement pour les fiches de plus de 90 jours (`--stale` pour ne regarder que cela).
+- `npm test` : tests du vérificateur, des hooks de référence et des contrats des skills.
 
 ## Conception
 

@@ -43,7 +43,7 @@ Present the changes line by line: **added, modified or removed**, the reason in 
 
 ## Step 4: write
 
-After agreement, apply the writing rule, set `last_verified` to today's date, add the new sources, then, in the kit's repository, run `python tools/check.py` and fix what it reports.
+After agreement, apply the writing rule, set `last_verified` to today's date, add the new sources, then, in the kit's repository, run `npm run check` and fix what it reports.
 
 ## Sheet format
 

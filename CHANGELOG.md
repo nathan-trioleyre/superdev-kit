@@ -6,6 +6,7 @@
 - Ce que Claude lit est en anglais (corps des skills, fiches de pratiques, modèles, agent, messages des hooks) ; ce que lisent les humains reste en français. Les fichiers générés dans un projet suivent la langue du projet.
 - Les hooks de référence sont écrits en Node (même commande `node` sur tous les systèmes).
 - Skills, dossiers, fiches et documents renommés en anglais : `/configure-project`, `/audit-practices`, `/update-practices`, `/learn`, `/handover`, `practices/`, `templates/`, `practices-explorer`, fiches générales `security`, `database`, `dependencies`, `personal-data`, `observability`, `accessibility`, chapitres du guide.
+- L'outillage du dépôt passe de Python à Node et TypeScript (`npm run verify` : eslint, prettier, tsc, tests `node:test`, cohérence) : un seul runtime pour le kit et ses hooks.
 - Licence MIT.
 
 ### Corrigé
@@ -21,6 +22,6 @@
 - `practices/detection.md` : table repère du projet vers fiches à charger, utilisée par `/configure-project` et `/audit-practices`.
 - Fiches générales : `dependencies`, `personal-data`, `observability`, `accessibility`.
 - Gestion des fiches de version (guide, chapitre 6).
-- `tools/check.py` : avertissement des fiches de plus de 90 jours, option `--stale`, contrôle de la table de détection. Workflow mensuel `fraicheur.yml` qui ouvre une issue.
+- `tools/check.ts` : avertissement des fiches de plus de 90 jours, option `--stale`, contrôle de la table de détection. Workflow mensuel `freshness.yml` qui ouvre une issue.
 - Agent `practices-explorer` (lecture seule, Haiku) pour l'audit des gros dépôts ; l'audit compare au rapport précédent.
 - Description du marketplace.

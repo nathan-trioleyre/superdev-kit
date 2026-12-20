@@ -3,10 +3,12 @@
 Plugin Claude Code (`/superdev-kit:<skill>`) : configuration de projet, audit des bonnes pratiques, guide. Voir [README.md](README.md). Conception : `docs/superpowers/specs/2026-12-04-refonte-plugin-design.md`.
 
 ## Commandes
-- Tests du vérificateur : `python -m unittest discover -s tests -v`
-- Cohérence du dépôt (fiches, skills, manifestes, modèle de settings) : `python tools/check.py` (code 0 attendu avant chaque commit)
-- Fiches de plus de 90 jours : `python tools/check.py --stale`
-- Lint, formatage et types : `uvx ruff@0.17.8 check`, `uvx ruff@0.17.8 format`, `uvx mypy@2.5.0` (réglages dans `pyproject.toml`, mêmes versions que la CI)
+- Tout vérifier (lint, format, types, tests, cohérence) : `npm run verify`
+- Tests du vérificateur et des hooks : `npm test`
+- Cohérence du dépôt (fiches, skills, manifestes, modèle de settings) : `npm run check` (code 0 attendu avant chaque commit)
+- Fiches de plus de 90 jours : `npm run check:stale`
+- Lint, formatage et types : `npm run lint`, `npm run format:check`, `npm run typecheck` (réglages dans `eslint.config.js`, `.prettierrc.json` et `tsconfig.json`, les mêmes que la CI)
+- Outillage : Node 22.18 ou plus, TypeScript exécuté directement (pas de compilation), dépendances de dev épinglées et `package-lock.json` commité ; le dépôt applique sa propre fiche `practices/typescript/practices.md`.
 
 ## Règles
 - Langues : ce que Claude lit est en **anglais** (corps des `SKILL.md`, fiches de pratiques, modèles de `CLAUDE.md`, règle d'écriture, agents, messages des scripts de hooks) ; ce que lisent les humains reste en **français** (README, CHANGELOG, guide, conception et plans). Le code est en anglais (identifiants, commentaires, docstrings, noms de tests, de fichiers et de dossiers, clés JSON et YAML, noms d'événements de hook) ; seuls les messages affichés par `tools/check.py` restent en français. Les noms des skills, fichiers et dossiers sont en anglais (`/configure-project`, `practices/`, `templates/`).

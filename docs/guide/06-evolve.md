@@ -42,13 +42,13 @@ Règles de gestion :
 - **Source** : la page de version ou de migration officielle de la stack, jamais un article de blog.
 - **Fusionner** : quand une majeure « et après » est devenue la norme de la fiche de stack, ses puces y entrent et la fiche de version se supprime.
 - **Supprimer** une fiche ancienne quand la majeure n'est plus supportée par l'éditeur et que plus aucun projet ne l'utilise.
-- **Entretien** : la même durée de vie que les autres fiches (90 jours). `python tools/check.py` signale les fiches anciennes sans bloquer, et un workflow mensuel ouvre une issue avec la liste.
+- **Entretien** : la même durée de vie que les autres fiches (90 jours). `npm run check` signale les fiches anciennes sans bloquer, et un workflow mensuel ouvre une issue avec la liste.
 
 ## L'entretien
 
 - **Relire `CLAUDE.md` régulièrement** et couper : `/doctor prompt-audit` repère les instructions périmées ou contradictoires.
 - **Supprimer les règles ciblées** de `.claude/rules/` une fois le code remis à niveau.
-- **Rafraîchir les fiches de pratiques** (`/superdev-kit:update-practices`) : un audit, `python tools/check.py` et un workflow mensuel signalent une fiche de plus de 90 jours.
+- **Rafraîchir les fiches de pratiques** (`/superdev-kit:update-practices`) : un audit, `npm run check` et un workflow mensuel signalent une fiche de plus de 90 jours.
 - **Garder la liste des `allow` courte** et relire `/permissions` de temps en temps.
 - **Regarder le coût** : chaque ligne chargée à chaque session se paie à chaque session.
 
