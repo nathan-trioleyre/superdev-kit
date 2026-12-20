@@ -186,6 +186,14 @@ class TestCIDuKit(unittest.TestCase):
             dependabot.read_text(encoding="utf-8"), r'package-ecosystem:\s*"?github-actions"?'
         )
 
+    def test_un_job_lance_ruff_et_mypy_aux_versions_du_kit(self) -> None:
+        job = self.job("qualite")
+        for commande in ("ruff check", "ruff format --check", "mypy"):
+            with self.subTest(commande=commande):
+                self.assertRegex(job, rf"run:.*\b{commande}")
+        self.assertRegex(job, r"ruff==\d+\.\d+\.\d+")
+        self.assertRegex(job, r"mypy==\d+\.\d+\.\d+")
+
     def test_un_job_lance_actionlint(self) -> None:
         job = self.job("actionlint")
         self.assertIn("download-actionlint.bash", job)

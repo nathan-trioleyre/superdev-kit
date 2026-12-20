@@ -5,6 +5,7 @@ Plugin Claude Code (`/superdev-kit:<skill>`) : configuration de projet, audit de
 ## Commandes
 - Tests du vérificateur : `python -m unittest discover -s tests -v`
 - Cohérence du dépôt (fiches, skills, manifestes, modèle de settings) : `python outils/verifier.py` (code 0 attendu avant chaque commit)
+- Lint, formatage et types : `uvx ruff@0.17.8 check`, `uvx ruff@0.17.8 format`, `uvx mypy@2.5.0` (réglages dans `pyproject.toml`, mêmes versions que la CI)
 
 ## Règles
 - Tout est en français. Restent en anglais : `SKILL.md`, `settings.json`, les clés JSON et YAML, les noms d'événements de hook.
