@@ -1,0 +1,103 @@
+#!/bin/sh
+# superdev-kit pre-commit hook: fast checks on staged files, cross-platform (Linux, macOS, Git Bash on Windows).
+# Each staged file is checked from the nearest folder that holds its manifest, so monorepos work.
+set -e
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR || true)
+[ -z "$staged" ] && exit 0
+
+# Tools read the working tree, not the index: warn when a staged file has other unstaged changes.
+partial=$(git diff --name-only || true)
+for f in $partial; do
+  if printf '%s\n' "$staged" | grep -qxF "$f"; then
+    printf 'pre-commit: %s is partially staged, the check covers the whole file.\n' "$f" >&2
+  fi
+done
+
+if command -v gitleaks >/dev/null 2>&1; then
+  # gitleaks >= 8.19 uses `git --staged`; older versions use `protect --staged`
+  gitleaks git --staged --no-banner 2>/dev/null || gitleaks protect --staged --no-banner
+else
+  printf 'pre-commit: gitleaks is not installed, the secret scan is skipped.\n' >&2
+fi
+
+# nearest_dir <file> <marker>...: folder (relative to the root) of the closest manifest, empty if none.
+nearest_dir() {
+  file=$1
+  shift
+  dir=$(dirname "$file")
+  while :; do
+    for marker in "$@"; do
+      for found in "$dir"/$marker; do
+        if [ -e "$found" ]; then
+          printf '%s\n' "$dir"
+          return 0
+        fi
+      done
+    done
+    [ "$dir" = "." ] && return 0
+    dir=$(dirname "$dir")
+  done
+}
+
+# Files of one extension group, grouped by project folder, one tool run per folder.
+# run_in_projects <extensions regex> <markers (space separated)> <command...>; files are appended
+# to the command, with paths relative to the project folder.
+run_in_projects() {
+  pattern=$1
+  markers=$2
+  shift 2
+  files=$(printf '%s\n' "$staged" | grep -E "$pattern" || true)
+  [ -z "$files" ] && return 0
+  # shellcheck disable=SC2086
+  dirs=$(for f in $files; do nearest_dir "$f" $markers; done | sort -u)
+  for d in $dirs; do
+    [ -z "$d" ] && continue
+    rel=$(for f in $files; do
+      # shellcheck disable=SC2086
+      [ "$(nearest_dir "$f" $markers)" = "$d" ] || continue
+      if [ "$d" = "." ]; then printf '%s\n' "$f"; else printf '%s\n' "${f#"$d"/}"; fi
+    done)
+    (cd "$d" && printf '%s\n' "$rel" | tr '\n' '\0' | xargs -0 "$@")
+  done
+}
+
+py_check() {
+  if command -v ruff >/dev/null 2>&1; then
+    run_in_projects '\.py$' "pyproject.toml ruff.toml .ruff.toml" ruff check
+    run_in_projects '\.py$' "pyproject.toml ruff.toml .ruff.toml" ruff format --check
+  elif command -v uv >/dev/null 2>&1; then
+    run_in_projects '\.py$' "pyproject.toml ruff.toml .ruff.toml" uv run ruff check
+    run_in_projects '\.py$' "pyproject.toml ruff.toml .ruff.toml" uv run ruff format --check
+  fi
+}
+py_check
+
+js_check() {
+  # The local binaries are looked up from each project folder.
+  run_in_projects '\.(ts|tsx|js|jsx|mjs|cjs|vue)$' "package.json" sh -c '
+    [ -x ./node_modules/.bin/eslint ] && ./node_modules/.bin/eslint "$@"
+    [ -x ./node_modules/.bin/prettier ] && ./node_modules/.bin/prettier --check "$@"
+    true' sh
+}
+js_check
+
+if command -v cargo >/dev/null 2>&1; then
+  # rustfmt checks the listed files only (and the modules they declare).
+  run_in_projects '\.rs$' "Cargo.toml" sh -c 'rustfmt --check --edition 2021 "$@"' sh
+fi
+
+if command -v gofmt >/dev/null 2>&1; then
+  unformatted=$(printf '%s\n' "$staged" | grep -E '\.go$' | tr '\n' '\0' | xargs -0 gofmt -l 2>/dev/null || true)
+  if [ -n "$unformatted" ]; then
+    printf 'gofmt required on:\n%s\n' "$unformatted" >&2
+    exit 1
+  fi
+fi
+
+if command -v dotnet >/dev/null 2>&1; then
+  run_in_projects '\.cs$' "*.csproj" sh -c 'dotnet format --verify-no-changes --include "$@"' sh
+fi

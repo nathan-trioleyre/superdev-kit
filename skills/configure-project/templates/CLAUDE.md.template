@@ -1,0 +1,22 @@
+# <Project name>
+
+<!-- One or two sentences: what the project does and for whom. -->
+<!-- Test for every line of this file: "Would Claude find it by reading the code, and would it really go looking?" If yes to both, do not write it. Target: under 60 lines. -->
+
+@.claude/context/project.md
+
+## Commands
+<!-- The project's real commands (install, run, test, lint, verify). A single "verify" command that Claude runs before concluding. -->
+- Verify before concluding: `<command>`
+
+## Pitfalls
+<!-- What misleads: a place in the code with surprising behavior, a fragile dependency, an environment trap. Only observed pitfalls. -->
+
+## Non-negotiable rules
+<!-- What must never or always happen. A rule without exception also goes in a hook or a `deny` rule of .claude/settings.json: a line here is never guaranteed. -->
+
+## Decisions
+<!-- The choices you cannot see in the code: why this tool, this trade-off. -->
+
+## Lessons
+<!-- Format: - [YYYY-MM-DD] Rule — Cause. To complete when Claude makes the same mistake repeatedly. -->
