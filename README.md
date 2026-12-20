@@ -44,7 +44,7 @@ Le dossier [docs/guide/](docs/guide/) explique comment préparer et faire évolu
 
 ## Enrichir la bibliothèque
 
-Ouvre une session dans ce dépôt et lance `/superdev-kit:actualiser-pratiques <stack>` (ou le chemin d'une fiche écrite dans un autre projet). Aucune fiche n'entre sans source officielle ni sans ton accord. Avant de commiter : `python outils/verifier.py`.
+Ouvre une session dans ce dépôt et lance `/superdev-kit:actualiser-pratiques <stack>` (ou le chemin d'une fiche écrite dans un autre projet). Aucune fiche n'entre sans source officielle ni sans ton accord. Avant de commiter : `python tools/check.py`.
 
 ## Conception
 

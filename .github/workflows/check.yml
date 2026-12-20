@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verifier:
+  check:
     name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -33,9 +33,9 @@ jobs:
       - name: Tests unitaires et contrats
         run: python -m unittest discover -s tests -v
       - name: Vérification de cohérence du dépôt
-        run: python outils/verifier.py
+        run: python tools/check.py
 
-  qualite:
+  quality:
     name: ruff et mypy
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -65,7 +65,7 @@ jobs:
           persist-credentials: false
       - name: Télécharger actionlint 1.7.12
         id: get_actionlint
-        # Script épinglé sur le commit de la version 1.7.12, pas sur main.
+        # Script pinned to the commit of version 1.7.12, not to main.
         run: bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/914e7df21a07ef503a81201c76d2b11c789d3fca/scripts/download-actionlint.bash) 1.7.12
         shell: bash
       - name: Linter les workflows

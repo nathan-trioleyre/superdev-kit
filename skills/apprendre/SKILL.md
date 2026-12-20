@@ -32,4 +32,4 @@ Une pratique sans source officielle n'entre pas dans une fiche : proposer `/actu
 
 ## Étape 3 : écrire
 
-Après accord, appliquer la règle d'écriture, lancer `python outils/verifier.py` pour une fiche, et laisser l'utilisateur relire et commiter.
+Après accord, appliquer la règle d'écriture, lancer `python tools/check.py` pour une fiche, et laisser l'utilisateur relire et commiter.

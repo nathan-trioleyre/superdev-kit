@@ -1,5 +1,5 @@
-# Configuration des outils du kit (aucune dépendance d'exécution : bibliothèque standard seulement).
-# Réglages tirés de pratiques/python/pratiques.md.
+# Tool configuration for the kit (no runtime dependency: standard library only).
+# Settings taken from pratiques/python/pratiques.md.
 
 [tool.ruff]
 target-version = "py39"
@@ -15,8 +15,8 @@ max-complexity = 12
 "tests/**" = ["S101"]
 
 [tool.mypy]
-# mypy 2.x ne vérifie plus en 3.9 ; ruff (target-version py39) garde la syntaxe compatible 3.9.
+# mypy 2.x no longer checks 3.9; ruff (target-version py39) keeps the syntax 3.9-compatible.
 python_version = "3.10"
 strict = true
 warn_unreachable = true
-files = ["outils", "tests"]
+files = ["tools", "tests"]

@@ -42,7 +42,7 @@ Présenter les changements ligne par ligne : **ajouté, modifié ou supprimé**,
 
 ## Étape 4 : écrire
 
-Après accord, appliquer la règle d'écriture, mettre `derniere_verification` à la date du jour, ajouter les nouvelles sources, puis, dans le dépôt du kit, lancer `python outils/verifier.py` et corriger ce qu'il signale.
+Après accord, appliquer la règle d'écriture, mettre `derniere_verification` à la date du jour, ajouter les nouvelles sources, puis, dans le dépôt du kit, lancer `python tools/check.py` et corriger ce qu'il signale.
 
 ## Format d'une fiche
 
