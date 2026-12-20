@@ -1,11 +1,21 @@
 ---
 name: audit-practices
-description: Audits the project's practices against the official best practices of its stack and against general principles (SOLID, database, security, tests, API, dependencies, personal data, observability, accessibility), then produces a prioritized gap report with evidence. Use to bring an old or heterogeneous project back in shape, or when asked to audit practices, code quality or technical debt.
+argument-hint: "[diff [<ref>]]"
+description: Audits the project's practices against the official best practices of its stack and against general principles (SOLID, database, security, tests, API, dependencies, personal data, observability, accessibility), then produces a prioritized gap report with evidence. Use to bring an old or heterogeneous project back in shape, when asked to audit practices, code quality or technical debt, or, with `diff`, to review the changes of a task or branch against the practices before merging.
 ---
 
 # /audit-practices: measure the gap to best practices
 
 You compare the project's code with the kit's practice sheets, you return a prioritized report, then you help put each fix in the right place. **You change nothing in the code during the audit.**
+
+## Diff mode: `/audit-practices diff [<ref>]`
+
+`$ARGUMENTS` starting with `diff` reviews only the changes, for a reviewer (a person or a subagent of any workflow) to call at the end of a task or feature. Without it, run the full audit below.
+
+- **Scope**: `git diff <ref>` plus the untracked files; `<ref>` defaults to the merge-base with the main branch, else `HEAD`. Load the sheets of the stacks the changed files belong to (step 1, items 1 to 3) and the relevant general sheets.
+- **Check**: each `[judgment]` practice against the changed lines only; a gap outside the changes is not reported. The `[tool]` practices are the linter's job. Each gap gives `file:line`, the practice, its source and a severity (Critical, Important, Minor); an observation outside the sheets has no severity.
+- **Output**: a summary in the conversation, Critical and Important first, each with the fix to make. "No gap" is a valid, short answer. On a large diff, delegate the search to `superdev-kit:practices-explorer`.
+- **In diff mode, write nothing and ask nothing**: no report, no rules file, no sheet, no cleanup proposal; a stack without a sheet is reported in one line. A subagent can call it with nobody to answer.
 
 ## Principles
 

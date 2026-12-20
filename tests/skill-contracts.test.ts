@@ -432,3 +432,22 @@ describe("practice rules", () => {
     );
   });
 });
+
+describe("audit diff mode", () => {
+  const audit = read("skills/audit-practices/SKILL.md");
+
+  it("accepts a diff scope", () => {
+    assert.match(audit, /argument-hint: "\[diff \[<ref>\]\]"/);
+    assert.match(audit, /merge-base with the main branch/);
+  });
+
+  it("checks only the changed lines", () => {
+    assert.match(audit, /a gap outside the changes is not reported/);
+    assert.match(audit, /`file:line`/);
+  });
+
+  it("diff mode writes nothing", () => {
+    assert.match(audit, /In diff mode, write nothing and ask nothing/);
+    assert.match(audit, /a stack without a sheet is reported in one line/);
+  });
+});
