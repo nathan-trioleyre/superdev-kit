@@ -7,7 +7,7 @@ Plugin Claude Code (`/superdev-kit:<skill>`) : configuration de projet, audit de
 - Cohérence du dépôt (fiches, skills, manifestes, modèle de settings) : `python outils/verifier.py` (code 0 attendu avant chaque commit)
 
 ## Règles
-- Tout est en français. Restent en anglais : `SKILL.md`, `settings.json`, les clés JSON et YAML, les noms d'événements de hook, le contenu des presets d'outils.
+- Tout est en français. Restent en anglais : `SKILL.md`, `settings.json`, les clés JSON et YAML, les noms d'événements de hook.
 - Une fiche de pratiques (`pratiques/<stack>/pratiques.md`) a un frontmatter (`stack`, `sources`, `derniere_verification`), une section « Choix par défaut (projet neuf) » de 3 à 5 puces et une section « Pratiques » de 20 puces au plus, chacune étiquetée `[outil]` ou `[jugement]`. Détails dans la conception.
 - Jamais de fiche sans source officielle ni sans l'accord de Nathan ; `derniere_verification` ne change qu'après une vraie relecture des sources.
 - `SKILL.md` : moins de 500 lignes, cas d'usage au début de la description.

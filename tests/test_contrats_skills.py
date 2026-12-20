@@ -54,19 +54,6 @@ class TestHooksDeConfigurerProjet(unittest.TestCase):
         self.assertIn("POSIX", self.texte)
 
 
-class TestCouvertureDesPresets(unittest.TestCase):
-    def test_chaque_stack_a_un_dossier_presets_non_vide(self):
-        pratiques = RACINE / "pratiques"
-        for stack in sorted(
-            p for p in pratiques.iterdir() if p.is_dir() and p.name != "general"
-        ):
-            with self.subTest(stack=stack.name):
-                templates = list((stack / "presets").glob("*.template"))
-                self.assertTrue(
-                    templates, f"pratiques/{stack.name}/presets/ doit contenir au moins un .template"
-                )
-
-
 class TestAucunRenvoiAuxPresets(unittest.TestCase):
     def test_les_fiches_ne_citent_pas_de_preset(self):
         for fiche in sorted((RACINE / "pratiques").glob("*/pratiques.md")):

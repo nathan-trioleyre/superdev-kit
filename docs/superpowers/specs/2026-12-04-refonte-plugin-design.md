@@ -26,11 +26,11 @@ Le kit passe entièrement en français.
 ## Objectifs
 
 - Un plugin Claude Code `claude-devkit`, installable depuis une marketplace GitHub, en français.
-- `/configurer-projet` : lit le projet, interviewe, écrit un CLAUDE.md court et le contexte métier, pose les permissions et hooks de base, propose le preset de linter de la stack.
+- `/configurer-projet` : lit le projet, interviewe, écrit un CLAUDE.md court et le contexte métier, pose les permissions et hooks de base, propose le linter de la stack.
 - `/audit-pratiques` : compare le projet à la bibliothèque de pratiques de sa stack (et de sa version majeure) et aux pratiques générales, produit un rapport d'écarts priorisé, et range chaque correction au bon endroit (config du linter, règle ciblée, ou rien).
 - Une **bibliothèque de pratiques partagée** dans le dépôt du kit, sourcée et datée, avec un skill pour la rafraîchir et l'enrichir.
 - Un **guide** en français dans `docs/guide/`.
-- Une réduction massive du code : il ne reste que des skills (Markdown), des fichiers de référence, des presets et un ou deux petits scripts de hook.
+- Une réduction massive du code : il ne reste que des skills (Markdown), des fichiers de référence et un ou deux petits scripts de hook.
 
 ## Non-objectifs
 
@@ -53,13 +53,13 @@ Le kit passe entièrement en français.
 - Fonctionne sous Windows, ainsi que macOS et Linux.
 - Format plugin officiel : `.claude-plugin/plugin.json` et `.claude-plugin/marketplace.json` à la racine du dépôt, skills dans `skills/<nom>/SKILL.md`, appel `/claude-devkit:<skill>`.
 - Un plugin installé est une copie en lecture seule remplacée à chaque mise à jour : on ne peut écrire dans la bibliothèque que depuis le dépôt du kit (chez Nathan, plugin chargé depuis son dossier local).
-- Restent en anglais uniquement les noms imposés par Claude Code (`SKILL.md`, `settings.json`, clés JSON et YAML, noms d'événements de hook) et le contenu des presets d'outils (`ruff.toml`, `eslint.config.mjs`…).
+- Restent en anglais uniquement les noms imposés par Claude Code (`SKILL.md`, `settings.json`, clés JSON et YAML, noms d'événements de hook) (les configurations d'outils écrites dans un projet, comme `ruff.toml`, gardent la langue de l'outil).
 - Les SKILL.md restent sous 500 lignes ; la description de chaque skill met le cas d'usage en premier (tronquée à 1 536 caractères).
 - La refonte part du commit `773634c` (les modifications non commitées de l'ancien moteur ont été abandonnées : elles touchaient des fichiers supprimés par la refonte).
 
 ## Approches envisagées
 
-1. **Plugin minimal, recherche partagée (retenue).** Le kit devient un plugin : des skills en Markdown, une bibliothèque de pratiques sourcée, des presets de linter, un guide. Claude lit le projet au lieu d'un moteur. On garde la seule chose chère et identique d'un projet à l'autre : la recherche des bonnes pratiques. Divise le code par dix et colle aux recommandations d'Anthropic.
+1. **Plugin minimal, recherche partagée (retenue).** Le kit devient un plugin : des skills en Markdown, une bibliothèque de pratiques sourcée, un guide. Claude lit le projet au lieu d'un moteur. On garde la seule chose chère et identique d'un projet à l'autre : la recherche des bonnes pratiques. Divise le code par dix et colle aux recommandations d'Anthropic.
 2. **Élaguer sur place.** Garder `apply.py` et les profils, vider les `practices.md`, réduire `guard.py`. Moins de casse, mais la complexité de distribution (`sync`, `doctor`, hashes) reste. Écartée.
 3. **Guide et dossier modèle, sans skill.** Copie manuelle dans chaque projet. Le plus simple, mais perd « j'arrive, j'initialise » et l'audit. Écartée.
 
@@ -83,7 +83,7 @@ claude-devkit/
 │   └── passation/             SKILL.md (ex-handoff, traduit)
 ├── pratiques/
 │   ├── general/               solid.md, base-de-donnees.md, securite.md, tests.md, api.md…
-│   └── <stack>/               pratiques.md, versions/<majeure>.md, presets/ (configs linter/formatter)
+│   └── <stack>/               pratiques.md, versions/<majeure>.md
 ├── docs/guide/                le guide (fr)
 ├── README.md                  installation et usage (fr)
 └── CLAUDE.md                  règles du dépôt (fr)
@@ -92,7 +92,7 @@ claude-devkit/
 Disparaissent : `install.py`, `skills/claude-devkit/scripts/` (`apply.py`, `kitlib/`), tous les scripts de `base/hooks/` (dont `guard.py`), `base/agents/`, `base/skills/review/`, `org/`, `profiles/*/profile.json`, `profiles/_TEMPLATE/profile.json`, `tests/` actuels, `VERSION` (remplacé par la version de `plugin.json`).
 
 Migrent :
-- presets de stack → `pratiques/<stack>/presets/` ;
+- presets de stack : supprimés le 2026-12-20, la fiche est la seule source (voir la conception du jour) ;
 - `practices.md` et `versions/` → `pratiques/<stack>/` (les 12 stacks sont gardées) ;
 - la section « Choix par défaut » de chaque fiche est tirée des `commands` et `tooling` du `profile.json` actuel, puis relue par Nathan ;
 - `base/presets/.editorconfig.template` et `pre-commit.template` (avec gitleaks) → `skills/configurer-projet/modeles/`, proposés en option ;
@@ -114,12 +114,12 @@ derniere_verification: 2026-11-28
 - Gestionnaire de paquets : npm (`npm ci`) …
 
 ## Pratiques
-- [outil] Pas de `any` : `@typescript-eslint/no-explicit-any` (preset eslint).
+- [outil] Pas de `any` : `@typescript-eslint/no-explicit-any` (règle ESLint).
 - [jugement] Logique hors des templates : état dérivé dans `computed` ou des pipes.
 ```
 
 - **Choix par défaut** : 3 à 5 lignes, les décisions d'outillage de Nathan pour un projet vide (le code ne peut pas encore les montrer).
-- **Pratiques** : une par ligne, concrète et vérifiable, ~20 lignes maximum ; chaque ligne est étiquetée `[outil]` (un linter peut la vérifier ; on cite la règle et le preset) ou `[jugement]` (il faut lire le code).
+- **Pratiques** : une par ligne, concrète et vérifiable, ~20 lignes maximum ; chaque ligne est étiquetée `[outil]` (un linter peut la vérifier ; on cite l'outil et la règle) ou `[jugement]` (il faut lire le code).
 - `versions/<majeure>.md` : uniquement ce qui change pour cette version majeure, ~8 lignes.
 - `pratiques/general/*.md` : même format, sans section « Choix par défaut ». Le skill d'audit choisit les fichiers pertinents selon le projet (une appli sans base de données ne lit pas `base-de-donnees.md`).
 - Une fiche dont `derniere_verification` dépasse 90 jours est signalée comme ancienne par l'audit, qui propose `/actualiser-pratiques`.
@@ -134,7 +134,7 @@ Appel manuel uniquement (`disable-model-invocation: true`). Étapes :
    - `.claude/context/projet.md` : le contexte métier de l'interview.
    - `.claude/settings.json` : règles `deny` sur les secrets, listées une à une pour laisser `.env.example` lisible (`.env`, `.env.local`, `.env.*.local`, `.env.production`, clés, `secrets/**`…), `allow` limité aux commandes du projet, hooks de base (voir plus bas).
    - Pour un projet vide : applique la section « Choix par défaut » de la fiche de la stack.
-4. **Linter** : si le projet n'en a pas, proposer le preset `pratiques/<stack>/presets/` et l'installation des dépendances (avec accord).
+4. **Linter** : si le projet n'en a pas, proposer le linter de la fiche, écrire sa configuration d'après la fiche et installer les dépendances (avec accord).
 5. **Existant** : un fichier déjà présent n'est jamais écrasé ; Claude montre l'écart section par section et fusionne avec accord.
 6. **Fin** : résumé de ce qui a été créé ; proposer `/audit-pratiques` si le code est ancien ou hétérogène ; rappeler de redémarrer la session pour charger les hooks.
 
