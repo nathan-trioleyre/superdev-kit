@@ -26,7 +26,7 @@ La session est dans le dépôt du kit si le dossier courant contient `.claude-pl
 
 Pour chaque fiche ciblée :
 
-1. Lire la fiche, ses fichiers `versions/*.md` et ses presets : dans le dépôt du kit, ils sont dans `pratiques/` ; ailleurs, dans `${CLAUDE_SKILL_DIR}/../../pratiques/`, en lecture seule.
+1. Lire la fiche, ses fichiers `versions/*.md` : dans le dépôt du kit, ils sont dans `pratiques/` ; ailleurs, dans `${CLAUDE_SKILL_DIR}/../../pratiques/`, en lecture seule.
 2. Ouvrir chaque URL de `sources` et faire au moins une recherche ciblée sur les nouveautés : nouvelle version majeure, outil déprécié ou remplacé, commande ou option modifiée, nouvelle recommandation officielle.
 3. Comparer avec la fiche.
 
@@ -57,12 +57,11 @@ derniere_verification: 2026-11-28
 - Gestionnaire de paquets : `npm` (`npm ci`)
 
 ## Pratiques
-- [outil] Pas de `any` : règle `@typescript-eslint/no-explicit-any` (presets/eslint.config.mjs.template).
+- [outil] Pas de `any` : règle `@typescript-eslint/no-explicit-any`.
 - [jugement] Pas de logique dans les templates : état dérivé dans `computed` ou des pipes.
 ```
 
 - **Choix par défaut** : 3 à 5 puces, les décisions d'outillage pour un projet vide.
-- **Pratiques** : 20 puces au plus, concrètes et vérifiables. `[outil]` quand un linter peut la vérifier (citer la règle et le preset), `[jugement]` quand il faut lire le code.
+- **Pratiques** : 20 puces au plus, concrètes et vérifiables. `[outil]` quand un linter peut la vérifier (citer l'outil et la règle entre backticks), `[jugement]` quand il faut lire le code.
 - `versions/<majeure>.md` : frontmatter `stack`, `version`, `sources`, `derniere_verification`, sans section « Choix par défaut », 8 puces au plus, seulement ce qui change pour cette version.
 - `pratiques/general/<thème>.md` : frontmatter `theme` au lieu de `stack`, sans section « Choix par défaut ».
-- Les presets d'outils vivent dans `pratiques/<stack>/presets/` avec le suffixe `.template`.

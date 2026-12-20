@@ -74,6 +74,12 @@ class TestAucunRenvoiAuxPresets(unittest.TestCase):
                 texte = fiche.read_text(encoding="utf-8").lower()
                 self.assertNotIn("preset", texte)
 
+    def test_les_skills_ne_citent_pas_de_preset(self):
+        for skill in sorted((RACINE / "skills").glob("*/SKILL.md")):
+            with self.subTest(skill=skill.parent.name):
+                texte = skill.read_text(encoding="utf-8").lower()
+                self.assertNotIn("preset", texte)
+
 
 class TestAuditPratiques(unittest.TestCase):
     def setUp(self):

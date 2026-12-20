@@ -28,7 +28,7 @@ La session est dans le dépôt du kit si le dossier courant contient `.claude-pl
 
 Pour chaque pratique des fiches chargées :
 
-- **`[outil]`** : regarder si la règle du linter ou du preset est active dans la configuration du projet, puis si le code la respecte. Lancer le linter du projet seulement s'il existe et si sa commande est déjà autorisée ; sinon chercher dans le code.
+- **`[outil]`** : regarder si la règle du linter est active dans la configuration du projet, puis si le code la respecte. Lancer le linter du projet seulement s'il existe et si sa commande est déjà autorisée ; sinon chercher dans le code.
 - **`[jugement]`** : chercher les contre-exemples (Grep), puis lire un échantillon représentatif de fichiers. Ne lis pas tout le dépôt.
 - Sur un gros dépôt, déléguer la recherche des occurrences à un sous-agent d'exploration en lecture seule, et dire que l'audit porte sur un échantillon.
 
@@ -75,7 +75,7 @@ Présenter ensuite un résumé : le nombre d'écarts par gravité et les trois p
 
 Propose, avec accord pour chaque modification :
 
-- **`[outil]` en écart** : activer la règle dans la configuration du linter (preset de `${CLAUDE_SKILL_DIR}/../../pratiques/<stack>/presets/`), ce qui la fait vérifier sans coût par la machine.
+- **`[outil]` en écart** : activer la règle dans la configuration du linter du projet, écrite d'après la fiche et la documentation officielle de l'outil, ce qui la fait vérifier sans coût par la machine. Si le projet n'a ni linter ni formateur, c'est un écart important du rapport : citer l'outil recommandé par la fiche et sa documentation officielle, et proposer de l'installer et de le configurer (avec accord).
 - **`[jugement]` que le code contredit** : l'écrire dans `.claude/rules/<stack>.md`, avec un `paths:` ciblé, pour que Claude ne recopie pas le mauvais modèle présent dans le code. La règle reste jusqu'à la remise à niveau, puis se supprime. Une ligne par pratique, avec la bonne forme à suivre :
   ```markdown
   ---

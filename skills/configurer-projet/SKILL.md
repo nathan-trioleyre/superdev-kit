@@ -24,7 +24,7 @@ Tu configures le projet courant, ou celui dont le chemin est donné dans `$ARGUM
 2. Lister **toutes** les stacks (un monorepo en a plusieurs) et leur version majeure, lue dans le manifeste.
 3. Noter les **vraies commandes** : installer, lancer, tester, linter, formater, construire, et la commande unique « vérifier » (lint, types, tests). Elles priment sur toute valeur par défaut.
 4. Inventorier l'existant : `CLAUDE.md`, `.claude/` (settings, hooks, agents, règles), linter et formateur configurés, `.editorconfig`, hooks git, gestionnaire de paquets (lockfile).
-5. Pour chaque stack, lire la fiche `${CLAUDE_SKILL_DIR}/../../pratiques/<stack>/pratiques.md`. Elle ne sert ici qu'à deux choses : la section « Choix par défaut (projet neuf) », si le projet est vide ou n'a pas encore d'outillage, et le preset de linter. Ne recopie pas ses pratiques dans `CLAUDE.md`. Une stack sans fiche : le dire, continuer avec les commandes lues dans le projet, et proposer `/audit-pratiques` à la fin.
+5. Pour chaque stack, lire la fiche `${CLAUDE_SKILL_DIR}/../../pratiques/<stack>/pratiques.md`. Elle ne sert ici qu'à deux choses : la section « Choix par défaut (projet neuf) », si le projet est vide ou n'a pas encore d'outillage, et le linter et le formateur par défaut. Ne recopie pas ses pratiques dans `CLAUDE.md`. Une stack sans fiche : le dire, continuer avec les commandes lues dans le projet, et proposer `/audit-pratiques` à la fin.
 
 ## Étape 2 : interview
 
@@ -67,8 +67,8 @@ Un hook s'exécute dans le répertoire courant, qui change si Claude entre dans 
 
 ## Étape 4 : linter, formateur et options
 
-1. Si le projet n'a **aucun** linter ni formateur : proposer le preset de la stack, `${CLAUDE_SKILL_DIR}/../../pratiques/<stack>/presets/`. On le copie sans le suffixe `.template` (`ruff.toml.template` donne `ruff.toml`) à l'emplacement habituel, après l'avoir adapté aux dossiers et à la version du projet. Lister ensuite les paquets à installer avec la commande du gestionnaire (`uv add --dev ruff mypy`) et attendre l'accord avant d'installer.
-2. Un outil équivalent déjà configuré (black au lieu de ruff, par exemple) n'est pas remplacé : le noter dans `## Décisions` du `CLAUDE.md`, et ne proposer le preset que si rien n'est configuré.
+1. Si le projet n'a **aucun** linter ni formateur : proposer ceux de la section « Choix par défaut » de la fiche de la stack. Après accord, écrire leur configuration à l'emplacement habituel à partir des puces `[outil]` de la fiche et de la documentation officielle de l'outil, adaptée aux dossiers et à la version du projet. Lister ensuite les paquets à installer avec la commande du gestionnaire (`uv add --dev ruff mypy`) et attendre l'accord avant d'installer. Sans accord, ne rien écrire ni installer : le noter en une ligne et renvoyer au générateur ou à la documentation de la stack.
+2. Un outil équivalent déjà configuré (black au lieu de ruff, par exemple) n'est pas remplacé : le noter dans `## Décisions` du `CLAUDE.md`, et ne proposer l'installation que si rien n'est configuré.
 3. **Options**, chacune avec accord :
    - `.editorconfig` si absent : copier `${CLAUDE_SKILL_DIR}/modeles/.editorconfig` ;
    - hook git pre-commit (contrôles rapides et `gitleaks` s'il est installé), seulement s'il n'existe aucun gestionnaire de hooks git (`.husky/`, `.pre-commit-config.yaml`, `lefthook.yml`, `.githooks/`), si `git config core.hooksPath` n'est pas déjà défini et si `.git/hooks/` ne contient aucun hook réel (autre qu'un fichier `*.sample`) : copier `${CLAUDE_SKILL_DIR}/modeles/pre-commit` dans `.githooks/pre-commit`, le rendre exécutable (`chmod +x` et `git update-index --chmod=+x .githooks/pre-commit` pour que le bit exécutable soit conservé depuis Windows), puis lancer `git config core.hooksPath .githooks`.
